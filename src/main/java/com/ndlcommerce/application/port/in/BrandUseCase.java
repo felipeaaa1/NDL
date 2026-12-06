@@ -1,12 +1,12 @@
-package com.ndlcommerce.useCase.interfaces.brand;
+package com.ndlcommerce.application.port.in;
 
 import com.ndlcommerce.useCase.model.PaginatedResult;
-import com.ndlcommerce.useCase.request.brand.BrandFilterDTO;
-import com.ndlcommerce.useCase.request.brand.BrandRequestDTO;
-import com.ndlcommerce.useCase.request.brand.BrandResponseDTO;
+import com.ndlcommerce.application.DTO.brand.BrandFilterDTO;
+import com.ndlcommerce.application.DTO.brand.BrandRequestDTO;
+import com.ndlcommerce.application.DTO.brand.BrandResponseDTO;
 import java.util.UUID;
 
-public interface BrandInputBoundary {
+public interface BrandUseCase {
   BrandResponseDTO create(BrandRequestDTO requestDTO);
 
   PaginatedResult<BrandResponseDTO> list(BrandFilterDTO filter, int page, int size);

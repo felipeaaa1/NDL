@@ -437,11 +437,11 @@ mostrando cobertura de Brand.
 nomear portas pelo **papel** e não pela tecnologia.
 
 **Tarefas:**
-- [ ] `BrandInputBoundary` -> `application.port.in` (considere renomear para
+- [x] `BrandInputBoundary` -> `application.port.in` (considere renomear para
       `BrandUseCase`, conforme ADR T1-01).
-- [ ] `BrandRegisterDsGateway`, `BrandPresenter` -> `application.port.out`.
-- [ ] Atualizar imports (controller, interactor, `JpaBrand`, formatter, testes).
-- [ ] Verificar se o nome `DsGateway` ainda faz sentido (ex.:
+- [x] `BrandRegisterDsGateway`, `BrandPresenter` -> `application.port.out`.
+- [x] Atualizar imports (controller, interactor, `JpaBrand`, formatter, testes).
+- [x] Verificar se o nome `DsGateway` ainda faz sentido (ex.:
       `BrandRepositoryPort`).
 
 **Dicas/perguntas:**

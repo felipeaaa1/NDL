@@ -6,7 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import com.ndlcommerce.adapters.persistence.brand.BrandResponseFormatter;
 import com.ndlcommerce.config.exception.EntityAlreadyExistsException;
 import com.ndlcommerce.useCase.model.PaginatedResult;
-import com.ndlcommerce.useCase.request.brand.BrandResponseDTO;
+import com.ndlcommerce.application.DTO.brand.BrandResponseDTO;
 import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;

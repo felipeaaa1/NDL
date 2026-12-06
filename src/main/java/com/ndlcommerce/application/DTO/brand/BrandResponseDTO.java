@@ -1,4 +1,4 @@
-package com.ndlcommerce.useCase.request.brand;
+package com.ndlcommerce.application.DTO.brand;
 
 import java.util.UUID;
 import lombok.Setter;

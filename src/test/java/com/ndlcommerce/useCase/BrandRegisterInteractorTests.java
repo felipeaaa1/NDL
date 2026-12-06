@@ -1,47 +1,41 @@
 package com.ndlcommerce.useCase;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyInt;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.ArgumentMatchers.argThat;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.*;
-
+import com.ndlcommerce.application.DTO.brand.*;
+import com.ndlcommerce.application.port.out.BrandRepositoryPort;
+import com.ndlcommerce.application.service.BrandRegisterInteractor;
 import com.ndlcommerce.domain.factory.interfaces.BrandFactory;
 import com.ndlcommerce.domain.model.implementation.CommonBrand;
 import com.ndlcommerce.domain.model.interfaces.Brand;
-import com.ndlcommerce.useCase.interfaces.brand.BrandPresenter;
-import com.ndlcommerce.useCase.interfaces.brand.BrandRegisterDsGateway;
+import com.ndlcommerce.application.port.out.BrandPresenter;
 import com.ndlcommerce.useCase.model.PaginatedResult;
-import com.ndlcommerce.useCase.request.brand.BrandDbRequestDTO;
-import com.ndlcommerce.useCase.request.brand.BrandFilterDTO;
-import com.ndlcommerce.useCase.request.brand.BrandGatewayResponseDTO;
-import com.ndlcommerce.useCase.request.brand.BrandRequestDTO;
-import com.ndlcommerce.useCase.request.brand.BrandResponseDTO;
-import java.time.LocalDateTime;
-import java.util.List;
-import java.util.Optional;
-import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.mockito.ArgumentMatcher;
 
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.*;
+
 public class BrandRegisterInteractorTests {
 
-  private BrandRegisterDsGateway brandDsGateway;
+  private BrandRepositoryPort brandRepositoryPort;
   private BrandPresenter brandPresenter;
   private BrandFactory brandFactory;
   private BrandRegisterInteractor interactor;
 
   @BeforeEach
   void setUp() {
-    brandDsGateway = mock(BrandRegisterDsGateway.class);
+    brandRepositoryPort = mock(BrandRepositoryPort.class);
     brandPresenter = mock(BrandPresenter.class);
     brandFactory = mock(BrandFactory.class);
 
-    interactor = new BrandRegisterInteractor(brandDsGateway, brandPresenter, brandFactory);
+    interactor = new BrandRegisterInteractor(brandRepositoryPort, brandPresenter, brandFactory);
   }
 
   @Test
@@ -53,12 +47,12 @@ public class BrandRegisterInteractorTests {
         new BrandGatewayResponseDTO(UUID.randomUUID(), "Nike", LocalDateTime.now());
 
     when(brandFactory.create(anyString())).thenReturn(brand);
-    when(brandDsGateway.existsByName("Nike")).thenReturn(false);
-    when(brandDsGateway.save(any(BrandDbRequestDTO.class))).thenReturn(saved);
+    when(brandRepositoryPort.existsByName("Nike")).thenReturn(false);
+    when(brandRepositoryPort.save(any(BrandDbRequestDTO.class))).thenReturn(saved);
 
     interactor.create(requestDTO);
 
-    verify(brandDsGateway, times(1)).save(any(BrandDbRequestDTO.class));
+    verify(brandRepositoryPort, times(1)).save(any(BrandDbRequestDTO.class));
     verify(brandPresenter, times(1)).prepareSuccessView(any(BrandResponseDTO.class));
     verify(brandPresenter, never()).prepareFailView(anyString());
   }
@@ -73,7 +67,7 @@ public class BrandRegisterInteractorTests {
     interactor.create(requestDTO);
 
     verify(brandPresenter, times(1)).prepareFailView("NameNotValid");
-    verify(brandDsGateway, never()).save(any(BrandDbRequestDTO.class));
+    verify(brandRepositoryPort, never()).save(any(BrandDbRequestDTO.class));
     verify(brandPresenter, never()).prepareSuccessView(any(BrandResponseDTO.class));
   }
 
@@ -82,12 +76,12 @@ public class BrandRegisterInteractorTests {
     UUID id = UUID.randomUUID();
     BrandRequestDTO requestDTO = new BrandRequestDTO("Adidas");
 
-    when(brandDsGateway.getById(id)).thenReturn(Optional.empty());
+    when(brandRepositoryPort.getById(id)).thenReturn(Optional.empty());
 
     interactor.updateBrand(id, requestDTO);
 
     verify(brandPresenter, times(1)).prepareFailView("NotFound");
-    verify(brandDsGateway, never()).update(any(UUID.class), any(BrandDbRequestDTO.class));
+    verify(brandRepositoryPort, never()).update(any(UUID.class), any(BrandDbRequestDTO.class));
   }
 
   @Test
@@ -98,23 +92,23 @@ public class BrandRegisterInteractorTests {
     PaginatedResult<BrandGatewayResponseDTO> page =
         new PaginatedResult<>(List.of(brand), 0, 10, 1, 1, true, true);
 
-    when(brandDsGateway.list(any(BrandDbRequestDTO.class), anyInt(), anyInt())).thenReturn(page);
+    when(brandRepositoryPort.list(any(BrandDbRequestDTO.class), anyInt(), anyInt())).thenReturn(page);
 
     interactor.list(new BrandFilterDTO("Pu"), 0, 10);
 
-    verify(brandDsGateway, times(1)).list(any(BrandDbRequestDTO.class), eq(0), eq(10));
+    verify(brandRepositoryPort, times(1)).list(any(BrandDbRequestDTO.class), eq(0), eq(10));
     verify(brandPresenter, times(1)).prepareListSuccessView(any());
   }
 
   @Test
   void givenDuplicatedName_whenCreate_thenPrepareFailViewAndDoNotSave() {
     when(brandFactory.create("Nike")).thenReturn(new CommonBrand("Nike"));
-    when(brandDsGateway.existsByName("Nike")).thenReturn(true);
+    when(brandRepositoryPort.existsByName("Nike")).thenReturn(true);
 
     interactor.create(new BrandRequestDTO("Nike"));
 
     verify(brandPresenter).prepareFailView("ExistByName");
-    verify(brandDsGateway, never()).save(any(BrandDbRequestDTO.class));
+    verify(brandRepositoryPort, never()).save(any(BrandDbRequestDTO.class));
   }
 
   @Test
@@ -122,7 +116,7 @@ public class BrandRegisterInteractorTests {
     LocalDateTime createdAt = LocalDateTime.of(2026, 1, 2, 3, 4, 5);
     UUID id = UUID.randomUUID();
     when(brandFactory.create("Nike")).thenReturn(new CommonBrand("Nike"));
-    when(brandDsGateway.save(any(BrandDbRequestDTO.class)))
+    when(brandRepositoryPort.save(any(BrandDbRequestDTO.class)))
         .thenReturn(new BrandGatewayResponseDTO(id, "Nike", createdAt));
 
     interactor.create(new BrandRequestDTO("Nike"));
@@ -142,7 +136,7 @@ public class BrandRegisterInteractorTests {
   void givenExistingId_whenGetById_thenPrepareSuccessView() {
     UUID id = UUID.randomUUID();
     LocalDateTime createdAt = LocalDateTime.of(2026, 1, 2, 3, 4, 5);
-    when(brandDsGateway.getById(id))
+    when(brandRepositoryPort.getById(id))
         .thenReturn(Optional.of(new BrandGatewayResponseDTO(id, "Nike", createdAt)));
 
     interactor.getById(id);
@@ -153,7 +147,7 @@ public class BrandRegisterInteractorTests {
   @Test
   void givenUnknownId_whenGetById_thenPrepareFailViewNotFound() {
     UUID id = UUID.randomUUID();
-    when(brandDsGateway.getById(id)).thenReturn(Optional.empty());
+    when(brandRepositoryPort.getById(id)).thenReturn(Optional.empty());
 
     interactor.getById(id);
 
@@ -163,11 +157,11 @@ public class BrandRegisterInteractorTests {
 
   @Test
   void givenNullFilter_whenList_thenQueryGatewayWithNullName() {
-    when(brandDsGateway.list(any(BrandDbRequestDTO.class), anyInt(), anyInt())).thenReturn(null);
+    when(brandRepositoryPort.list(any(BrandDbRequestDTO.class), anyInt(), anyInt())).thenReturn(null);
 
     interactor.list(null, 2, 5);
 
-    verify(brandDsGateway).list(new BrandDbRequestDTO(null), 2, 5);
+    verify(brandRepositoryPort).list(new BrandDbRequestDTO(null), 2, 5);
     verify(brandPresenter).prepareListSuccessView(null);
   }
 
@@ -175,7 +169,7 @@ public class BrandRegisterInteractorTests {
   void givenGatewayPage_whenList_thenMapItemsToResponseDtos() {
     UUID id = UUID.randomUUID();
     LocalDateTime createdAt = LocalDateTime.of(2026, 1, 2, 3, 4, 5);
-    when(brandDsGateway.list(any(BrandDbRequestDTO.class), anyInt(), anyInt()))
+    when(brandRepositoryPort.list(any(BrandDbRequestDTO.class), anyInt(), anyInt()))
         .thenReturn(
             new PaginatedResult<>(
                 List.of(new BrandGatewayResponseDTO(id, "Puma", createdAt)),
@@ -200,14 +194,14 @@ public class BrandRegisterInteractorTests {
   @Test
   void givenNameUsedByAnotherBrand_whenUpdate_thenPrepareFailViewAndDoNotUpdate() {
     UUID id = UUID.randomUUID();
-    when(brandDsGateway.getById(id))
+    when(brandRepositoryPort.getById(id))
         .thenReturn(Optional.of(new BrandGatewayResponseDTO(id, "Old", LocalDateTime.now())));
-    when(brandDsGateway.existsByNameAndNotId("Adidas", id)).thenReturn(true);
+    when(brandRepositoryPort.existsByNameAndNotId("Adidas", id)).thenReturn(true);
 
     interactor.updateBrand(id, new BrandRequestDTO("Adidas"));
 
     verify(brandPresenter).prepareFailView("ExistByName");
-    verify(brandDsGateway, never()).update(any(UUID.class), any(BrandDbRequestDTO.class));
+    verify(brandRepositoryPort, never()).update(any(UUID.class), any(BrandDbRequestDTO.class));
   }
 
   @Test
@@ -215,39 +209,39 @@ public class BrandRegisterInteractorTests {
     UUID id = UUID.randomUUID();
     LocalDateTime createdAt = LocalDateTime.of(2026, 1, 2, 3, 4, 5);
     BrandGatewayResponseDTO current = new BrandGatewayResponseDTO(id, "Nike", createdAt);
-    when(brandDsGateway.getById(id)).thenReturn(Optional.of(current));
-    when(brandDsGateway.existsByNameAndNotId("Nike", id)).thenReturn(false);
+    when(brandRepositoryPort.getById(id)).thenReturn(Optional.of(current));
+    when(brandRepositoryPort.existsByNameAndNotId("Nike", id)).thenReturn(false);
     when(brandFactory.create("Nike")).thenReturn(new CommonBrand("Nike"));
-    when(brandDsGateway.update(eq(id), any(BrandDbRequestDTO.class))).thenReturn(current);
+    when(brandRepositoryPort.update(eq(id), any(BrandDbRequestDTO.class))).thenReturn(current);
 
     interactor.updateBrand(id, new BrandRequestDTO("Nike"));
 
-    verify(brandDsGateway).update(id, new BrandDbRequestDTO("Nike"));
+    verify(brandRepositoryPort).update(id, new BrandDbRequestDTO("Nike"));
     verify(brandPresenter).prepareSuccessView(argThat(matches(id, "Nike", createdAt.toString())));
   }
 
   @Test
   void givenInvalidName_whenUpdate_thenPrepareFailViewNameNotValid() {
     UUID id = UUID.randomUUID();
-    when(brandDsGateway.getById(id))
+    when(brandRepositoryPort.getById(id))
         .thenReturn(Optional.of(new BrandGatewayResponseDTO(id, "Old", LocalDateTime.now())));
     when(brandFactory.create("A")).thenReturn(new CommonBrand("A"));
 
     interactor.updateBrand(id, new BrandRequestDTO("A"));
 
     verify(brandPresenter).prepareFailView("NameNotValid");
-    verify(brandDsGateway, never()).update(any(UUID.class), any(BrandDbRequestDTO.class));
+    verify(brandRepositoryPort, never()).update(any(UUID.class), any(BrandDbRequestDTO.class));
   }
 
   @Test
   void givenUnknownId_whenDelete_thenPrepareFailViewAndDoNotDelete() {
     UUID id = UUID.randomUUID();
-    when(brandDsGateway.getById(id)).thenReturn(Optional.empty());
+    when(brandRepositoryPort.getById(id)).thenReturn(Optional.empty());
 
     interactor.deleteBrand(id);
 
     verify(brandPresenter).prepareFailView("NotFound");
-    verify(brandDsGateway, never()).delete(any(UUID.class));
+    verify(brandRepositoryPort, never()).delete(any(UUID.class));
   }
 
   @Test
@@ -257,11 +251,11 @@ public class BrandRegisterInteractorTests {
     BrandGatewayResponseDTO brand =
         new BrandGatewayResponseDTO(id, "Olympikus", LocalDateTime.now());
 
-    when(brandDsGateway.getById(id)).thenReturn(Optional.of(brand));
+    when(brandRepositoryPort.getById(id)).thenReturn(Optional.of(brand));
 
     interactor.deleteBrand(id);
 
-    verify(brandDsGateway, times(1)).delete(id);
+    verify(brandRepositoryPort, times(1)).delete(id);
     verify(brandPresenter, times(1)).prepareSuccessView(null);
     verify(brandPresenter, never()).prepareFailView(anyString());
   }
