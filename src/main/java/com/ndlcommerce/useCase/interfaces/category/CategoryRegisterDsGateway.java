@@ -1,6 +1,6 @@
 package com.ndlcommerce.useCase.interfaces.category;
 
-import com.ndlcommerce.useCase.model.PaginatedResult;
+import com.ndlcommerce.application.model.PaginatedResult;
 import com.ndlcommerce.useCase.request.category.CategoryDbRequestDTO;
 import com.ndlcommerce.useCase.request.category.CategoryResponseDTO;
 import java.util.Optional;

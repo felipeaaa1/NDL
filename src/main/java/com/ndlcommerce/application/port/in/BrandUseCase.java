@@ -1,9 +1,9 @@
 package com.ndlcommerce.application.port.in;
 
-import com.ndlcommerce.useCase.model.PaginatedResult;
-import com.ndlcommerce.application.DTO.brand.BrandFilterDTO;
-import com.ndlcommerce.application.DTO.brand.BrandRequestDTO;
-import com.ndlcommerce.application.DTO.brand.BrandResponseDTO;
+import com.ndlcommerce.application.dto.brand.BrandFilterDTO;
+import com.ndlcommerce.application.dto.brand.BrandRequestDTO;
+import com.ndlcommerce.application.dto.brand.BrandResponseDTO;
+import com.ndlcommerce.application.model.PaginatedResult;
 import java.util.UUID;
 
 public interface BrandUseCase {

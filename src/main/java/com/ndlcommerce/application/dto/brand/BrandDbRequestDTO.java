@@ -1,4 +1,4 @@
-package com.ndlcommerce.application.DTO.brand;
+package com.ndlcommerce.application.dto.brand;
 
 import lombok.Getter;
 

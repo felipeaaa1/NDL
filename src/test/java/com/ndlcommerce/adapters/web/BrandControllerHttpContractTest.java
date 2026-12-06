@@ -1,12 +1,21 @@
 package com.ndlcommerce.adapters.web;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
 import com.ndlcommerce.adapters.persistence.brand.BrandResponseFormatter;
+import com.ndlcommerce.application.dto.brand.BrandDbRequestDTO;
+import com.ndlcommerce.application.dto.brand.BrandGatewayResponseDTO;
 import com.ndlcommerce.application.port.out.BrandRepositoryPort;
+import com.ndlcommerce.application.service.BrandRegisterInteractor;
 import com.ndlcommerce.config.exception.GlobalExceptionHandler;
 import com.ndlcommerce.domain.factory.implementation.CommonBrandFactoryImp;
-import com.ndlcommerce.application.service.BrandRegisterInteractor;
-import com.ndlcommerce.application.DTO.brand.BrandDbRequestDTO;
-import com.ndlcommerce.application.DTO.brand.BrandGatewayResponseDTO;
+import java.time.LocalDateTime;
+import java.util.Optional;
+import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.web.servlet.error.DefaultErrorAttributes;
@@ -14,16 +23,6 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.servlet.View;
-
-import java.time.LocalDateTime;
-import java.util.Optional;
-import java.util.UUID;
-
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.*;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
  * Characterization of the Brand HTTP contract: real controller, interactor, factory, presenter and

@@ -1,26 +1,25 @@
 package com.ndlcommerce.useCase;
 
-import com.ndlcommerce.application.DTO.brand.*;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.*;
+
+import com.ndlcommerce.application.dto.brand.*;
+import com.ndlcommerce.application.model.PaginatedResult;
+import com.ndlcommerce.application.port.out.BrandPresenter;
 import com.ndlcommerce.application.port.out.BrandRepositoryPort;
 import com.ndlcommerce.application.service.BrandRegisterInteractor;
 import com.ndlcommerce.domain.factory.interfaces.BrandFactory;
 import com.ndlcommerce.domain.model.implementation.CommonBrand;
 import com.ndlcommerce.domain.model.interfaces.Brand;
-import com.ndlcommerce.application.port.out.BrandPresenter;
-import com.ndlcommerce.useCase.model.PaginatedResult;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.mockito.ArgumentCaptor;
-import org.mockito.ArgumentMatcher;
-
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.*;
-import static org.mockito.Mockito.*;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
+import org.mockito.ArgumentMatcher;
 
 public class BrandRegisterInteractorTests {
 
@@ -92,7 +91,8 @@ public class BrandRegisterInteractorTests {
     PaginatedResult<BrandGatewayResponseDTO> page =
         new PaginatedResult<>(List.of(brand), 0, 10, 1, 1, true, true);
 
-    when(brandRepositoryPort.list(any(BrandDbRequestDTO.class), anyInt(), anyInt())).thenReturn(page);
+    when(brandRepositoryPort.list(any(BrandDbRequestDTO.class), anyInt(), anyInt()))
+        .thenReturn(page);
 
     interactor.list(new BrandFilterDTO("Pu"), 0, 10);
 
@@ -157,7 +157,8 @@ public class BrandRegisterInteractorTests {
 
   @Test
   void givenNullFilter_whenList_thenQueryGatewayWithNullName() {
-    when(brandRepositoryPort.list(any(BrandDbRequestDTO.class), anyInt(), anyInt())).thenReturn(null);
+    when(brandRepositoryPort.list(any(BrandDbRequestDTO.class), anyInt(), anyInt()))
+        .thenReturn(null);
 
     interactor.list(null, 2, 5);
 

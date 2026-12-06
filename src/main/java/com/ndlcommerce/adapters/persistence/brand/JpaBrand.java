@@ -1,15 +1,14 @@
 package com.ndlcommerce.adapters.persistence.brand;
 
 import com.ndlcommerce.adapters.persistence.user.UserDataMapper;
+import com.ndlcommerce.application.dto.brand.BrandDbRequestDTO;
+import com.ndlcommerce.application.dto.brand.BrandGatewayResponseDTO;
+import com.ndlcommerce.application.model.PaginatedResult;
 import com.ndlcommerce.application.port.out.BrandRepositoryPort;
 import com.ndlcommerce.config.SecurityFilter;
-import com.ndlcommerce.useCase.model.PaginatedResult;
-import com.ndlcommerce.application.DTO.brand.BrandDbRequestDTO;
-import com.ndlcommerce.application.DTO.brand.BrandGatewayResponseDTO;
-import org.springframework.data.domain.*;
-
 import java.util.Optional;
 import java.util.UUID;
+import org.springframework.data.domain.*;
 
 public class JpaBrand implements BrandRepositoryPort {
 

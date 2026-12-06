@@ -474,12 +474,12 @@ sem `jakarta` nem `config` em `application`.
 entrada web x command de aplicação.
 
 **Tarefas:**
-- [ ] Mover o interactor para `application.service`.
-- [ ] Mover os DTOs para `application.dto`.
-- [ ] Remover anotações `jakarta.validation` do que ficar em `application`:
+- [x] Mover o interactor para `application.service`.
+- [x] Mover os DTOs para `application.dto`.
+- [x] Remover anotações `jakarta.validation` do que ficar em `application`:
       criar `BrandWebRequest` em `adapters.in.web.dto` com as anotações e
       converter para o command.
-- [ ] Remover dependência de `config.exception` conforme decisão da T1-01.
+- [x] Remover dependência de `config.exception` conforme decisão da T1-01.
 
 **Dicas/perguntas:**
 - Se o DTO web valida e o service também valida regras de negócio, qual é a

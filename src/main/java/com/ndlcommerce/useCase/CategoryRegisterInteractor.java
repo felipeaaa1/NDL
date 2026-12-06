@@ -1,11 +1,11 @@
 package com.ndlcommerce.useCase;
 
+import com.ndlcommerce.application.model.PaginatedResult;
 import com.ndlcommerce.domain.factory.interfaces.CategoryFactory;
 import com.ndlcommerce.domain.model.interfaces.Category;
 import com.ndlcommerce.useCase.interfaces.category.CategoryInputBoundary;
 import com.ndlcommerce.useCase.interfaces.category.CategoryPresenter;
 import com.ndlcommerce.useCase.interfaces.category.CategoryRegisterDsGateway;
-import com.ndlcommerce.useCase.model.PaginatedResult;
 import com.ndlcommerce.useCase.request.category.CategoryDbRequestDTO;
 import com.ndlcommerce.useCase.request.category.CategoryRequestDTO;
 import com.ndlcommerce.useCase.request.category.CategoryResponseDTO;

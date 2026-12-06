@@ -1,3 +1,3 @@
-package com.ndlcommerce.application.DTO.brand;
+package com.ndlcommerce.application.dto.brand;
 
 public record BrandRequestDTO(String name) {}

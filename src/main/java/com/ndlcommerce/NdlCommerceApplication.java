@@ -70,6 +70,7 @@ public class NdlCommerceApplication {
     // (controllers já serão achados pelo @SpringBootApplication)
     scanner.scan(
         "com.ndlcommerce.useCase",
+        "com.ndlcommerce.application.service",
         "com.ndlcommerce.adapters.persistence.*",
         // tinha esquecido a camada de persistencia, com isso não tinha instanciado a
         // UserRegisterInteractor pq não tinha nenhuma classe implementando a UserRegisterDsGateway,

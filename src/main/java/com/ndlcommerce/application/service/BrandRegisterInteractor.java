@@ -1,13 +1,12 @@
 package com.ndlcommerce.application.service;
 
-import com.ndlcommerce.application.DTO.brand.*;
+import com.ndlcommerce.application.dto.brand.*;
+import com.ndlcommerce.application.model.PaginatedResult;
 import com.ndlcommerce.application.port.in.BrandUseCase;
+import com.ndlcommerce.application.port.out.BrandPresenter;
 import com.ndlcommerce.application.port.out.BrandRepositoryPort;
 import com.ndlcommerce.domain.factory.interfaces.BrandFactory;
 import com.ndlcommerce.domain.model.interfaces.Brand;
-import com.ndlcommerce.application.port.out.BrandPresenter;
-import com.ndlcommerce.useCase.model.PaginatedResult;
-
 import java.util.Optional;
 import java.util.UUID;
 
@@ -17,7 +16,8 @@ public class BrandRegisterInteractor implements BrandUseCase {
   private final BrandPresenter brandPresenter;
   private final BrandFactory brandFactory;
 
-  public BrandRegisterInteractor(BrandRepositoryPort brandRepositoryPort,
+  public BrandRegisterInteractor(
+      BrandRepositoryPort brandRepositoryPort,
       BrandPresenter brandPresenter,
       BrandFactory brandFactory) {
     this.brandRepositoryPort = brandRepositoryPort;
@@ -52,7 +52,7 @@ public class BrandRegisterInteractor implements BrandUseCase {
         new BrandDbRequestDTO(request != null ? request.name() : null);
 
     PaginatedResult<BrandGatewayResponseDTO> paginatedResult =
-            brandRepositoryPort.list(brandDbRequestDTO, page, size);
+        brandRepositoryPort.list(brandDbRequestDTO, page, size);
 
     PaginatedResult<BrandResponseDTO> response =
         paginatedResult == null ? null : paginatedResult.map(this::mapperToDTO);

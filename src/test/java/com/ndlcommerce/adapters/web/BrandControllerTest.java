@@ -10,10 +10,10 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.ndlcommerce.application.dto.brand.BrandFilterDTO;
+import com.ndlcommerce.application.dto.brand.BrandResponseDTO;
+import com.ndlcommerce.application.model.PaginatedResult;
 import com.ndlcommerce.application.port.in.BrandUseCase;
-import com.ndlcommerce.useCase.model.PaginatedResult;
-import com.ndlcommerce.application.DTO.brand.BrandFilterDTO;
-import com.ndlcommerce.application.DTO.brand.BrandResponseDTO;
 import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;

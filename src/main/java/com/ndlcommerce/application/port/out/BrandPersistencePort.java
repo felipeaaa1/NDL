@@ -1,8 +1,8 @@
 package com.ndlcommerce.application.port.out;
 
-import com.ndlcommerce.useCase.model.PaginatedResult;
-import com.ndlcommerce.application.DTO.brand.BrandDbRequestDTO;
-import com.ndlcommerce.application.DTO.brand.BrandGatewayResponseDTO;
+import com.ndlcommerce.application.dto.brand.BrandDbRequestDTO;
+import com.ndlcommerce.application.dto.brand.BrandGatewayResponseDTO;
+import com.ndlcommerce.application.model.PaginatedResult;
 import java.util.Optional;
 import java.util.UUID;
 

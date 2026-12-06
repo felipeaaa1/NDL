@@ -1,8 +1,9 @@
 package com.ndlcommerce.adapters.web;
 
+import com.ndlcommerce.adapters.web.dto.BrandWebRequest;
+import com.ndlcommerce.application.dto.brand.BrandFilterDTO;
+import com.ndlcommerce.application.dto.brand.BrandRequestDTO;
 import com.ndlcommerce.application.port.in.BrandUseCase;
-import com.ndlcommerce.application.DTO.brand.BrandFilterDTO;
-import com.ndlcommerce.application.DTO.brand.BrandRequestDTO;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
@@ -34,8 +35,8 @@ public class BrandController {
   @ResponseStatus(HttpStatus.CREATED)
   @Operation(summary = "Criar", description = "End-point para cadastrar Marcas")
   @ApiResponses({@ApiResponse(responseCode = "201", description = "Cadastrado com sucesso Marcas")})
-  public ResponseEntity<?> create(@Valid @RequestBody BrandRequestDTO requestModel) {
-    var brandCreated = brandUseCase.create(requestModel);
+  public ResponseEntity<?> create(@Valid @RequestBody BrandWebRequest requestModel) {
+    var brandCreated = brandUseCase.create(new BrandRequestDTO(requestModel.name()));
     return ResponseEntity.ok().body(brandCreated);
   }
 
@@ -54,12 +55,11 @@ public class BrandController {
       summary = "Listar (legado)",
       description = "End-point legado; prefira GET /brand com o parâmetro name")
   public ResponseEntity<?> searchBrands(
-      @RequestBody(required = false) BrandRequestDTO filter,
+      @RequestBody(required = false) BrandWebRequest filter,
       @RequestParam(name = "page", defaultValue = "0") @Min(0) int page,
       @RequestParam(name = "size", defaultValue = "15") @Min(1) @Max(50) int size) {
     var result =
-        brandUseCase.list(
-            new BrandFilterDTO(filter != null ? filter.name() : null), page, size);
+        brandUseCase.list(new BrandFilterDTO(filter != null ? filter.name() : null), page, size);
     return ResponseEntity.ok().body(result);
   }
 
@@ -72,8 +72,10 @@ public class BrandController {
   @PutMapping("{id}")
   @PreAuthorize("hasAnyRole('ADMIN')")
   public ResponseEntity<?> update(
-      @PathVariable("id") String brandId, @RequestBody BrandRequestDTO requestModel) {
-    var result = brandUseCase.updateBrand(UUID.fromString(brandId), requestModel);
+      @PathVariable("id") String brandId, @RequestBody BrandWebRequest requestModel) {
+    var result =
+        brandUseCase.updateBrand(
+            UUID.fromString(brandId), new BrandRequestDTO(requestModel.name()));
     return ResponseEntity.ok().body(result);
   }
 

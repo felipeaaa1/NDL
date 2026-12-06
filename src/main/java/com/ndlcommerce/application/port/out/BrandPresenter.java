@@ -1,7 +1,7 @@
 package com.ndlcommerce.application.port.out;
 
-import com.ndlcommerce.useCase.model.PaginatedResult;
-import com.ndlcommerce.application.DTO.brand.BrandResponseDTO;
+import com.ndlcommerce.application.dto.brand.BrandResponseDTO;
+import com.ndlcommerce.application.model.PaginatedResult;
 
 public interface BrandPresenter {
 

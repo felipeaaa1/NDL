@@ -11,7 +11,6 @@ import com.ndlcommerce.useCase.interfaces.product.ProductPresenter;
 import com.ndlcommerce.useCase.interfaces.product.ProductRegisterDsGateway;
 import com.ndlcommerce.useCase.model.SliceResult;
 import com.ndlcommerce.useCase.request.product.*;
-
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
