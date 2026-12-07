@@ -505,16 +505,21 @@ jakarta/adapters/config" passa **para Brand** (ver T1-13).
 adapter Mongo (trilha 2).
 
 **Objetivo:** criar `application.port.out.CurrentUserProvider` (ex.:
-`UUID currentUserId()`), implementado em `adapters.in.web.security`.
+`UUID getCurrentUserId()`), implementado por `CurrentUser` em
+`adapters.persistence.user`.
 
 **O que você vai aprender:** inversão de dependência para aspectos
 transversais; por que "quem sou eu" é uma porta.
 
 **Tarefas:**
-- [ ] Definir a porta (retorna só o necessário, não `UserDataMapper`).
-- [ ] Implementar com o `SecurityContextHolder`/`SecurityFilter` atual.
-- [ ] Trocar `JpaBrand` para depender da porta.
-- [ ] Ajustar testes (mock da porta, sem SecurityContext).
+- [x] Definir a porta (retorna só o necessário, não `UserDataMapper`).
+- [x] Implementar com o `SecurityContextHolder`/`SecurityFilter` atual
+      (`CurrentUser` em `adapters.persistence.user`, pois consulta
+      `JpaUserRepository`; em `adapters.in` violaria a regra ArchUnit
+      "inbound não depende de outbound").
+- [x] Trocar `JpaBrand` para depender da porta.
+- [x] Ajustar testes (mock da porta, sem SecurityContext) e criar
+      `CurrentUserTest`.
 
 **Dicas/perguntas:**
 - Quem deve chamar a porta: o adapter de persistência ou o service e

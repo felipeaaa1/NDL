@@ -2,16 +2,12 @@ package com.ndlcommerce.adapters.persistence.brand;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
-import com.ndlcommerce.adapters.persistence.user.UserDataMapper;
 import com.ndlcommerce.application.dto.brand.BrandDbRequestDTO;
 import com.ndlcommerce.application.dto.brand.BrandGatewayResponseDTO;
 import com.ndlcommerce.application.model.PaginatedResult;
-import com.ndlcommerce.config.SecurityFilter;
+import com.ndlcommerce.application.port.out.CurrentUserProvider;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -26,8 +22,8 @@ import org.springframework.data.domain.Sort;
 class JpaBrandTest {
 
   private final JpaBrandRepository repository = mock(JpaBrandRepository.class);
-  private final SecurityFilter securityFilter = mock(SecurityFilter.class);
-  private final JpaBrand adapter = new JpaBrand(repository, securityFilter);
+  private final CurrentUserProvider currentUser = mock(CurrentUserProvider.class);
+  private final JpaBrand adapter = new JpaBrand(repository, currentUser);
   private final UUID loggedUserId = UUID.randomUUID();
 
   private BrandDataMapper existing(UUID id, String name) {
@@ -38,9 +34,7 @@ class JpaBrandTest {
   }
 
   private void loggedUser() {
-    UserDataMapper user = new UserDataMapper();
-    user.setId(loggedUserId);
-    when(securityFilter.obterUsuarioLogado()).thenReturn(user);
+    when(currentUser.getCurrentUserId()).thenReturn(loggedUserId);
   }
 
   @Test
@@ -175,7 +169,7 @@ class JpaBrandTest {
   @Test
   void givenFilterAndPagination_whenList_thenMapResultAndUseDeterministicSort() {
     JpaBrandRepository repository = mock(JpaBrandRepository.class);
-    JpaBrand adapter = new JpaBrand(repository, mock(SecurityFilter.class));
+    JpaBrand adapter = new JpaBrand(repository, mock(CurrentUserProvider.class));
     BrandDataMapper mapper = new BrandDataMapper("Nike", UUID.randomUUID());
     mapper.setId(UUID.randomUUID());
     mapper.setCreatedAt(LocalDateTime.now());

@@ -1,11 +1,10 @@
 package com.ndlcommerce.adapters.persistence.brand;
 
-import com.ndlcommerce.adapters.persistence.user.UserDataMapper;
 import com.ndlcommerce.application.dto.brand.BrandDbRequestDTO;
 import com.ndlcommerce.application.dto.brand.BrandGatewayResponseDTO;
 import com.ndlcommerce.application.model.PaginatedResult;
 import com.ndlcommerce.application.port.out.BrandRepositoryPort;
-import com.ndlcommerce.config.SecurityFilter;
+import com.ndlcommerce.application.port.out.CurrentUserProvider;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.domain.*;
@@ -13,11 +12,11 @@ import org.springframework.data.domain.*;
 public class JpaBrand implements BrandRepositoryPort {
 
   private final JpaBrandRepository repository;
-  private final SecurityFilter securityFilter;
+  private final CurrentUserProvider currentUserProvider;
 
-  public JpaBrand(JpaBrandRepository repository, SecurityFilter securityFilter) {
+  public JpaBrand(JpaBrandRepository repository, CurrentUserProvider currentUserProvider) {
     this.repository = repository;
-    this.securityFilter = securityFilter;
+    this.currentUserProvider = currentUserProvider;
   }
 
   @Override
@@ -27,8 +26,8 @@ public class JpaBrand implements BrandRepositoryPort {
 
   @Override
   public BrandGatewayResponseDTO save(BrandDbRequestDTO dbRequest) {
-    UserDataMapper userLogado = securityFilter.obterUsuarioLogado();
-    BrandDataMapper brandDataMapper = new BrandDataMapper(dbRequest.name(), userLogado.getId());
+    BrandDataMapper brandDataMapper =
+        new BrandDataMapper(dbRequest.name(), currentUserProvider.getCurrentUserId());
     return toGatewayResponse(repository.save(brandDataMapper));
   }
 
@@ -79,11 +78,10 @@ public class JpaBrand implements BrandRepositoryPort {
     }
 
     BrandDataMapper brandDataMapper = optional.get();
-    UserDataMapper userLogado = securityFilter.obterUsuarioLogado();
 
     brandDataMapper.setName(
         dbRequestDTO.getName().isEmpty() ? brandDataMapper.getName() : dbRequestDTO.getName());
-    brandDataMapper.setUpdatedBy(userLogado.getId());
+    brandDataMapper.setUpdatedBy(currentUserProvider.getCurrentUserId());
 
     return toGatewayResponse(repository.save(brandDataMapper));
   }
@@ -97,9 +95,8 @@ public class JpaBrand implements BrandRepositoryPort {
     }
 
     BrandDataMapper brandDataMapper = optional.get();
-    UserDataMapper userLogado = securityFilter.obterUsuarioLogado();
 
-    brandDataMapper.setUpdatedBy(userLogado.getId());
+    brandDataMapper.setUpdatedBy(currentUserProvider.getCurrentUserId());
     brandDataMapper.setActive(false);
 
     repository.save(brandDataMapper);
