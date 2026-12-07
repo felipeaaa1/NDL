@@ -1,10 +1,10 @@
-package com.ndlcommerce.useCase.request.brand;
+package com.ndlcommerce.adapters.web.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
-public record BrandRequestDTO(
+public record BrandWebRequest(
     @Schema(example = "Nike")
         @NotBlank(message = "Nome é obrigatório")
         @Size(min = 3, max = 50, message = "Nome deve ter entre 3 e 50 caracteres")

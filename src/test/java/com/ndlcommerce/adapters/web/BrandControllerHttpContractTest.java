@@ -1,24 +1,18 @@
 package com.ndlcommerce.adapters.web;
 
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.mockito.Mockito.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.ndlcommerce.adapters.persistence.brand.BrandResponseFormatter;
+import com.ndlcommerce.application.dto.brand.BrandDbRequestDTO;
+import com.ndlcommerce.application.dto.brand.BrandGatewayResponseDTO;
+import com.ndlcommerce.application.port.out.BrandRepositoryPort;
+import com.ndlcommerce.application.service.BrandRegisterInteractor;
 import com.ndlcommerce.config.exception.GlobalExceptionHandler;
 import com.ndlcommerce.domain.factory.implementation.CommonBrandFactoryImp;
-import com.ndlcommerce.useCase.BrandRegisterInteractor;
-import com.ndlcommerce.useCase.interfaces.brand.BrandRegisterDsGateway;
-import com.ndlcommerce.useCase.request.brand.BrandDbRequestDTO;
-import com.ndlcommerce.useCase.request.brand.BrandGatewayResponseDTO;
 import java.time.LocalDateTime;
 import java.util.Optional;
 import java.util.UUID;
@@ -38,12 +32,12 @@ class BrandControllerHttpContractTest {
 
   private static final LocalDateTime CREATED_AT = LocalDateTime.of(2026, 8, 12, 10, 0);
 
-  private BrandRegisterDsGateway gateway;
+  private BrandRepositoryPort gateway;
   private MockMvc mockMvc;
 
   @BeforeEach
   void setup() {
-    gateway = mock(BrandRegisterDsGateway.class);
+    gateway = mock(BrandRepositoryPort.class);
     var interactor =
         new BrandRegisterInteractor(
             gateway, new BrandResponseFormatter(), new CommonBrandFactoryImp());

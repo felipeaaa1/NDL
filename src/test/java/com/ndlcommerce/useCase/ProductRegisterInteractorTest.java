@@ -4,17 +4,17 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
+import com.ndlcommerce.application.dto.brand.BrandGatewayResponseDTO;
+import com.ndlcommerce.application.port.out.BrandRepositoryPort;
 import com.ndlcommerce.domain.factory.implementation.CommonProductFactoryImp;
 import com.ndlcommerce.domain.factory.interfaces.ProductFactory;
 import com.ndlcommerce.domain.factory.interfaces.ProductSkuFactory;
 import com.ndlcommerce.domain.model.implementation.CommonProductSku;
 import com.ndlcommerce.domain.model.interfaces.ProductSku;
-import com.ndlcommerce.useCase.interfaces.brand.BrandRegisterDsGateway;
 import com.ndlcommerce.useCase.interfaces.category.CategoryRegisterDsGateway;
 import com.ndlcommerce.useCase.interfaces.product.ProductPresenter;
 import com.ndlcommerce.useCase.interfaces.product.ProductRegisterDsGateway;
 import com.ndlcommerce.useCase.model.SliceResult;
-import com.ndlcommerce.useCase.request.brand.BrandGatewayResponseDTO;
 import com.ndlcommerce.useCase.request.category.CategoryResponseDTO;
 import com.ndlcommerce.useCase.request.product.ProductDbRequestDTO;
 import com.ndlcommerce.useCase.request.product.ProductRequestDTO;
@@ -33,7 +33,7 @@ class ProductRegisterInteractorTest {
   private ProductRegisterDsGateway productDsGateway;
   private ProductPresenter productPresenter;
   private ProductFactory productFactory;
-  private BrandRegisterDsGateway brandRegisterDsGateway;
+  private BrandRepositoryPort brandRepositoryPort;
   private CategoryRegisterDsGateway categoryRegisterDsGateway;
   private ProductSkuFactory productSkuFactory;
   private ProductRegisterInteractor interactor;
@@ -43,7 +43,7 @@ class ProductRegisterInteractorTest {
     this.productDsGateway = mock(ProductRegisterDsGateway.class);
     this.productPresenter = mock(ProductPresenter.class);
     this.productFactory = new CommonProductFactoryImp();
-    this.brandRegisterDsGateway = mock(BrandRegisterDsGateway.class);
+    this.brandRepositoryPort = mock(BrandRepositoryPort.class);
     this.productSkuFactory = mock(ProductSkuFactory.class);
     this.categoryRegisterDsGateway = mock(CategoryRegisterDsGateway.class);
 
@@ -53,7 +53,7 @@ class ProductRegisterInteractorTest {
             productPresenter,
             productFactory,
             productSkuFactory,
-            brandRegisterDsGateway,
+            brandRepositoryPort,
             categoryRegisterDsGateway);
   }
 
@@ -107,7 +107,7 @@ class ProductRegisterInteractorTest {
     when(requestDTO.getCategory()).thenReturn(null);
     when(requestDTO.getName()).thenReturn("Mouse Pro");
     when(requestDTO.getDescription()).thenReturn("Descrição atualizada");
-    when(brandRegisterDsGateway.getById(brandId)).thenReturn(Optional.empty());
+    when(brandRepositoryPort.getById(brandId)).thenReturn(Optional.empty());
     when(productPresenter.prepareFailView("BrandNotFound")).thenReturn(failResponse);
 
     ProductResponseDTO response = interactor.updateProduct(productId, requestDTO);
@@ -247,7 +247,7 @@ class ProductRegisterInteractorTest {
     ProductRequestDTO requestDTO = new ProductRequestDTO("teste", "teste", brandId, null);
     ProductResponseDTO failResponseDTO = new ProductResponseDTO();
 
-    when(brandRegisterDsGateway.getById(brandId)).thenReturn(Optional.empty());
+    when(brandRepositoryPort.getById(brandId)).thenReturn(Optional.empty());
     when(productPresenter.prepareFailView("BrandNotFound")).thenReturn((failResponseDTO));
 
     ProductResponseDTO response = interactor.create(requestDTO);
@@ -326,7 +326,7 @@ class ProductRegisterInteractorTest {
     when(request.getBrand()).thenReturn(brandId);
     when(request.getCategory()).thenReturn(categoryId);
     when(request.getProductSkuRequestDTO()).thenReturn(skuRequests);
-    when(brandRegisterDsGateway.getById(brandId))
+    when(brandRepositoryPort.getById(brandId))
         .thenReturn(Optional.of(mock(BrandGatewayResponseDTO.class)));
     when(categoryRegisterDsGateway.getById(categoryId))
         .thenReturn(Optional.of(mock(CategoryResponseDTO.class)));

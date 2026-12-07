@@ -10,10 +10,10 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.ndlcommerce.useCase.interfaces.brand.BrandInputBoundary;
-import com.ndlcommerce.useCase.model.PaginatedResult;
-import com.ndlcommerce.useCase.request.brand.BrandFilterDTO;
-import com.ndlcommerce.useCase.request.brand.BrandResponseDTO;
+import com.ndlcommerce.application.dto.brand.BrandFilterDTO;
+import com.ndlcommerce.application.dto.brand.BrandResponseDTO;
+import com.ndlcommerce.application.model.PaginatedResult;
+import com.ndlcommerce.application.port.in.BrandUseCase;
 import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
@@ -25,13 +25,13 @@ import org.springframework.web.method.annotation.HandlerMethodValidationExceptio
 
 class BrandControllerTest {
 
-  private BrandInputBoundary brandInputBoundary;
+  private BrandUseCase brandUseCase;
   private MockMvc mockMvc;
 
   @BeforeEach
   void setup() {
-    brandInputBoundary = mock(BrandInputBoundary.class);
-    mockMvc = MockMvcBuilders.standaloneSetup(new BrandController(brandInputBoundary)).build();
+    brandUseCase = mock(BrandUseCase.class);
+    mockMvc = MockMvcBuilders.standaloneSetup(new BrandController(brandUseCase)).build();
   }
 
   @Test
@@ -39,7 +39,7 @@ class BrandControllerTest {
     BrandResponseDTO brand = new BrandResponseDTO(UUID.randomUUID(), "Nike", "12/08/2026 10:00");
     PaginatedResult<BrandResponseDTO> response =
         new PaginatedResult<>(List.of(brand), 1, 20, 21, 2, false, true);
-    when(brandInputBoundary.list(any(BrandFilterDTO.class), eq(1), eq(20))).thenReturn(response);
+    when(brandUseCase.list(any(BrandFilterDTO.class), eq(1), eq(20))).thenReturn(response);
     ArgumentCaptor<BrandFilterDTO> filterCaptor = ArgumentCaptor.forClass(BrandFilterDTO.class);
 
     mockMvc
@@ -50,7 +50,7 @@ class BrandControllerTest {
         .andExpect(jsonPath("$.size").value(20))
         .andExpect(jsonPath("$.totalElements").value(21));
 
-    verify(brandInputBoundary).list(filterCaptor.capture(), eq(1), eq(20));
+    verify(brandUseCase).list(filterCaptor.capture(), eq(1), eq(20));
     assertThat(filterCaptor.getValue().name()).isEqualTo("Nik");
   }
 
@@ -59,7 +59,7 @@ class BrandControllerTest {
     mockMvc.perform(get("/brand")).andExpect(status().isOk());
 
     ArgumentCaptor<BrandFilterDTO> filterCaptor = ArgumentCaptor.forClass(BrandFilterDTO.class);
-    verify(brandInputBoundary).list(filterCaptor.capture(), eq(0), eq(15));
+    verify(brandUseCase).list(filterCaptor.capture(), eq(0), eq(15));
     assertThat(filterCaptor.getValue().name()).isNull();
   }
 

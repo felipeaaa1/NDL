@@ -1,12 +1,12 @@
-package com.ndlcommerce.useCase.interfaces.brand;
+package com.ndlcommerce.application.port.out;
 
-import com.ndlcommerce.useCase.model.PaginatedResult;
-import com.ndlcommerce.useCase.request.brand.BrandDbRequestDTO;
-import com.ndlcommerce.useCase.request.brand.BrandGatewayResponseDTO;
+import com.ndlcommerce.application.dto.brand.BrandDbRequestDTO;
+import com.ndlcommerce.application.dto.brand.BrandGatewayResponseDTO;
+import com.ndlcommerce.application.model.PaginatedResult;
 import java.util.Optional;
 import java.util.UUID;
 
-public interface BrandRegisterDsGateway {
+public interface BrandPersistencePort {
 
   boolean existsByName(String name);
 

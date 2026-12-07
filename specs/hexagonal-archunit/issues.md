@@ -437,11 +437,11 @@ mostrando cobertura de Brand.
 nomear portas pelo **papel** e não pela tecnologia.
 
 **Tarefas:**
-- [ ] `BrandInputBoundary` -> `application.port.in` (considere renomear para
+- [x] `BrandInputBoundary` -> `application.port.in` (considere renomear para
       `BrandUseCase`, conforme ADR T1-01).
-- [ ] `BrandRegisterDsGateway`, `BrandPresenter` -> `application.port.out`.
-- [ ] Atualizar imports (controller, interactor, `JpaBrand`, formatter, testes).
-- [ ] Verificar se o nome `DsGateway` ainda faz sentido (ex.:
+- [x] `BrandRegisterDsGateway`, `BrandPresenter` -> `application.port.out`.
+- [x] Atualizar imports (controller, interactor, `JpaBrand`, formatter, testes).
+- [x] Verificar se o nome `DsGateway` ainda faz sentido (ex.:
       `BrandRepositoryPort`).
 
 **Dicas/perguntas:**
@@ -474,12 +474,12 @@ sem `jakarta` nem `config` em `application`.
 entrada web x command de aplicação.
 
 **Tarefas:**
-- [ ] Mover o interactor para `application.service`.
-- [ ] Mover os DTOs para `application.dto`.
-- [ ] Remover anotações `jakarta.validation` do que ficar em `application`:
+- [x] Mover o interactor para `application.service`.
+- [x] Mover os DTOs para `application.dto`.
+- [x] Remover anotações `jakarta.validation` do que ficar em `application`:
       criar `BrandWebRequest` em `adapters.in.web.dto` com as anotações e
       converter para o command.
-- [ ] Remover dependência de `config.exception` conforme decisão da T1-01.
+- [x] Remover dependência de `config.exception` conforme decisão da T1-01.
 
 **Dicas/perguntas:**
 - Se o DTO web valida e o service também valida regras de negócio, qual é a
@@ -505,16 +505,21 @@ jakarta/adapters/config" passa **para Brand** (ver T1-13).
 adapter Mongo (trilha 2).
 
 **Objetivo:** criar `application.port.out.CurrentUserProvider` (ex.:
-`UUID currentUserId()`), implementado em `adapters.in.web.security`.
+`UUID getCurrentUserId()`), implementado por `CurrentUser` em
+`adapters.persistence.user`.
 
 **O que você vai aprender:** inversão de dependência para aspectos
 transversais; por que "quem sou eu" é uma porta.
 
 **Tarefas:**
-- [ ] Definir a porta (retorna só o necessário, não `UserDataMapper`).
-- [ ] Implementar com o `SecurityContextHolder`/`SecurityFilter` atual.
-- [ ] Trocar `JpaBrand` para depender da porta.
-- [ ] Ajustar testes (mock da porta, sem SecurityContext).
+- [x] Definir a porta (retorna só o necessário, não `UserDataMapper`).
+- [x] Implementar com o `SecurityContextHolder`/`SecurityFilter` atual
+      (`CurrentUser` em `adapters.persistence.user`, pois consulta
+      `JpaUserRepository`; em `adapters.in` violaria a regra ArchUnit
+      "inbound não depende de outbound").
+- [x] Trocar `JpaBrand` para depender da porta.
+- [x] Ajustar testes (mock da porta, sem SecurityContext) e criar
+      `CurrentUserTest`.
 
 **Dicas/perguntas:**
 - Quem deve chamar a porta: o adapter de persistência ou o service e

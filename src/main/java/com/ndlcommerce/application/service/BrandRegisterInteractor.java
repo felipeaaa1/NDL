@@ -1,30 +1,26 @@
-package com.ndlcommerce.useCase;
+package com.ndlcommerce.application.service;
 
+import com.ndlcommerce.application.dto.brand.*;
+import com.ndlcommerce.application.model.PaginatedResult;
+import com.ndlcommerce.application.port.in.BrandUseCase;
+import com.ndlcommerce.application.port.out.BrandPresenter;
+import com.ndlcommerce.application.port.out.BrandRepositoryPort;
 import com.ndlcommerce.domain.factory.interfaces.BrandFactory;
 import com.ndlcommerce.domain.model.interfaces.Brand;
-import com.ndlcommerce.useCase.interfaces.brand.BrandInputBoundary;
-import com.ndlcommerce.useCase.interfaces.brand.BrandPresenter;
-import com.ndlcommerce.useCase.interfaces.brand.BrandRegisterDsGateway;
-import com.ndlcommerce.useCase.model.PaginatedResult;
-import com.ndlcommerce.useCase.request.brand.BrandDbRequestDTO;
-import com.ndlcommerce.useCase.request.brand.BrandFilterDTO;
-import com.ndlcommerce.useCase.request.brand.BrandGatewayResponseDTO;
-import com.ndlcommerce.useCase.request.brand.BrandRequestDTO;
-import com.ndlcommerce.useCase.request.brand.BrandResponseDTO;
 import java.util.Optional;
 import java.util.UUID;
 
-public class BrandRegisterInteractor implements BrandInputBoundary {
+public class BrandRegisterInteractor implements BrandUseCase {
 
-  private final BrandRegisterDsGateway brandDsGateway;
+  private final BrandRepositoryPort brandRepositoryPort;
   private final BrandPresenter brandPresenter;
   private final BrandFactory brandFactory;
 
   public BrandRegisterInteractor(
-      BrandRegisterDsGateway brandDsGateway,
+      BrandRepositoryPort brandRepositoryPort,
       BrandPresenter brandPresenter,
       BrandFactory brandFactory) {
-    this.brandDsGateway = brandDsGateway;
+    this.brandRepositoryPort = brandRepositoryPort;
     this.brandPresenter = brandPresenter;
     this.brandFactory = brandFactory;
   }
@@ -37,12 +33,12 @@ public class BrandRegisterInteractor implements BrandInputBoundary {
       return brandPresenter.prepareFailView("NameNotValid");
     }
 
-    if (brandDsGateway.existsByName(brand.getName())) {
+    if (brandRepositoryPort.existsByName(brand.getName())) {
       return brandPresenter.prepareFailView("ExistByName");
     }
 
     BrandDbRequestDTO dbRequest = new BrandDbRequestDTO(brand.getName());
-    BrandGatewayResponseDTO saved = brandDsGateway.save(dbRequest);
+    BrandGatewayResponseDTO saved = brandRepositoryPort.save(dbRequest);
 
     BrandResponseDTO response =
         new BrandResponseDTO(saved.id(), saved.name(), saved.createdAt().toString());
@@ -56,7 +52,7 @@ public class BrandRegisterInteractor implements BrandInputBoundary {
         new BrandDbRequestDTO(request != null ? request.name() : null);
 
     PaginatedResult<BrandGatewayResponseDTO> paginatedResult =
-        brandDsGateway.list(brandDbRequestDTO, page, size);
+        brandRepositoryPort.list(brandDbRequestDTO, page, size);
 
     PaginatedResult<BrandResponseDTO> response =
         paginatedResult == null ? null : paginatedResult.map(this::mapperToDTO);
@@ -66,7 +62,7 @@ public class BrandRegisterInteractor implements BrandInputBoundary {
 
   @Override
   public BrandResponseDTO getById(UUID uuid) {
-    Optional<BrandGatewayResponseDTO> optional = brandDsGateway.getById(uuid);
+    Optional<BrandGatewayResponseDTO> optional = brandRepositoryPort.getById(uuid);
 
     if (optional.isEmpty()) {
       return brandPresenter.prepareFailView("NotFound");
@@ -79,13 +75,13 @@ public class BrandRegisterInteractor implements BrandInputBoundary {
 
   @Override
   public BrandResponseDTO updateBrand(UUID uuid, BrandRequestDTO requestDTO) {
-    Optional<BrandGatewayResponseDTO> optional = brandDsGateway.getById(uuid);
+    Optional<BrandGatewayResponseDTO> optional = brandRepositoryPort.getById(uuid);
 
     if (optional.isEmpty()) {
       return brandPresenter.prepareFailView("NotFound");
     }
 
-    if (brandDsGateway.existsByNameAndNotId(requestDTO.name(), uuid)) {
+    if (brandRepositoryPort.existsByNameAndNotId(requestDTO.name(), uuid)) {
       return brandPresenter.prepareFailView("ExistByName");
     }
 
@@ -96,20 +92,20 @@ public class BrandRegisterInteractor implements BrandInputBoundary {
     }
 
     BrandDbRequestDTO request = new BrandDbRequestDTO(brand.getName());
-    BrandGatewayResponseDTO updated = brandDsGateway.update(uuid, request);
+    BrandGatewayResponseDTO updated = brandRepositoryPort.update(uuid, request);
 
     return brandPresenter.prepareSuccessView(mapperToDTO(updated));
   }
 
   @Override
   public BrandResponseDTO deleteBrand(UUID brandId) {
-    Optional<BrandGatewayResponseDTO> optional = brandDsGateway.getById(brandId);
+    Optional<BrandGatewayResponseDTO> optional = brandRepositoryPort.getById(brandId);
 
     if (optional.isEmpty()) {
       return brandPresenter.prepareFailView("NotFound");
     }
 
-    brandDsGateway.delete(brandId);
+    brandRepositoryPort.delete(brandId);
 
     return brandPresenter.prepareSuccessView(null);
   }

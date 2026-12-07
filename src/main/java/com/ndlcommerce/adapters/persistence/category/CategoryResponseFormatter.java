@@ -1,9 +1,9 @@
 package com.ndlcommerce.adapters.persistence.category;
 
+import com.ndlcommerce.application.model.PaginatedResult;
 import com.ndlcommerce.config.exception.BusinessException;
 import com.ndlcommerce.config.exception.EntityAlreadyExistsException;
 import com.ndlcommerce.useCase.interfaces.category.CategoryPresenter;
-import com.ndlcommerce.useCase.model.PaginatedResult;
 import com.ndlcommerce.useCase.request.category.CategoryResponseDTO;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;

@@ -1,4 +1,4 @@
-package com.ndlcommerce.useCase.model;
+package com.ndlcommerce.application.model;
 
 import java.util.List;
 import java.util.function.Function;

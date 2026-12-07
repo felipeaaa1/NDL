@@ -1,10 +1,10 @@
 package com.ndlcommerce.useCase;
 
+import com.ndlcommerce.application.port.out.BrandRepositoryPort;
 import com.ndlcommerce.domain.factory.interfaces.ProductFactory;
 import com.ndlcommerce.domain.factory.interfaces.ProductSkuFactory;
 import com.ndlcommerce.domain.model.interfaces.Product;
 import com.ndlcommerce.domain.model.interfaces.ProductSku;
-import com.ndlcommerce.useCase.interfaces.brand.BrandRegisterDsGateway;
 import com.ndlcommerce.useCase.interfaces.category.CategoryRegisterDsGateway;
 import com.ndlcommerce.useCase.interfaces.product.ProductInputBoundary;
 import com.ndlcommerce.useCase.interfaces.product.ProductPresenter;
@@ -23,7 +23,7 @@ public class ProductRegisterInteractor implements ProductInputBoundary {
   private final ProductPresenter productPresenter;
   private final ProductFactory productFactory;
   private final ProductSkuFactory productSkuFactory;
-  private final BrandRegisterDsGateway brandRegisterDsGateway;
+  private final BrandRepositoryPort brandRepositoryPort;
   private final CategoryRegisterDsGateway categoryRegisterDsGateway;
 
   public ProductRegisterInteractor(
@@ -31,19 +31,19 @@ public class ProductRegisterInteractor implements ProductInputBoundary {
       ProductPresenter productPresenter,
       ProductFactory productFactory,
       ProductSkuFactory productSkuFactory,
-      BrandRegisterDsGateway brandRegisterDsGateway,
+      BrandRepositoryPort brandRepositoryPort,
       CategoryRegisterDsGateway categoryRegisterDsGateway) {
     this.productDsGateway = productDsGateway;
     this.productPresenter = productPresenter;
     this.productFactory = productFactory;
     this.productSkuFactory = productSkuFactory;
-    this.brandRegisterDsGateway = brandRegisterDsGateway;
+    this.brandRepositoryPort = brandRepositoryPort;
     this.categoryRegisterDsGateway = categoryRegisterDsGateway;
   }
 
   @Override
   public ProductResponseDTO create(ProductRequestDTO requestDTO) {
-    if (brandRegisterDsGateway.getById(requestDTO.getBrand()).isEmpty()) {
+    if (brandRepositoryPort.getById(requestDTO.getBrand()).isEmpty()) {
       return productPresenter.prepareFailView("BrandNotFound");
     }
     if (categoryRegisterDsGateway.getById(requestDTO.getCategory()).isEmpty()) {
@@ -139,7 +139,7 @@ public class ProductRegisterInteractor implements ProductInputBoundary {
     }
 
     if (requestDTO.getBrand() != null
-        && brandRegisterDsGateway.getById(requestDTO.getBrand()).isEmpty()) {
+        && brandRepositoryPort.getById(requestDTO.getBrand()).isEmpty()) {
       return productPresenter.prepareFailView("BrandNotFound");
     }
 

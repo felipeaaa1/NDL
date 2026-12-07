@@ -1,8 +1,9 @@
 package com.ndlcommerce.adapters.web;
 
-import com.ndlcommerce.useCase.interfaces.brand.BrandInputBoundary;
-import com.ndlcommerce.useCase.request.brand.BrandFilterDTO;
-import com.ndlcommerce.useCase.request.brand.BrandRequestDTO;
+import com.ndlcommerce.adapters.web.dto.BrandWebRequest;
+import com.ndlcommerce.application.dto.brand.BrandFilterDTO;
+import com.ndlcommerce.application.dto.brand.BrandRequestDTO;
+import com.ndlcommerce.application.port.in.BrandUseCase;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
@@ -23,10 +24,10 @@ import org.springframework.web.bind.annotation.*;
 @Tag(name = "Brand")
 public class BrandController {
 
-  private final BrandInputBoundary brandInputBoundary;
+  private final BrandUseCase brandUseCase;
 
-  public BrandController(BrandInputBoundary brandInputBoundary) {
-    this.brandInputBoundary = brandInputBoundary;
+  public BrandController(BrandUseCase brandUseCase) {
+    this.brandUseCase = brandUseCase;
   }
 
   @PostMapping
@@ -34,8 +35,8 @@ public class BrandController {
   @ResponseStatus(HttpStatus.CREATED)
   @Operation(summary = "Criar", description = "End-point para cadastrar Marcas")
   @ApiResponses({@ApiResponse(responseCode = "201", description = "Cadastrado com sucesso Marcas")})
-  public ResponseEntity<?> create(@Valid @RequestBody BrandRequestDTO requestModel) {
-    var brandCreated = brandInputBoundary.create(requestModel);
+  public ResponseEntity<?> create(@Valid @RequestBody BrandWebRequest requestModel) {
+    var brandCreated = brandUseCase.create(new BrandRequestDTO(requestModel.name()));
     return ResponseEntity.ok().body(brandCreated);
   }
 
@@ -45,7 +46,7 @@ public class BrandController {
       @RequestParam(name = "name", required = false) String name,
       @RequestParam(name = "page", defaultValue = "0") @Min(0) int page,
       @RequestParam(name = "size", defaultValue = "15") @Min(1) @Max(50) int size) {
-    var result = brandInputBoundary.list(new BrandFilterDTO(name), page, size);
+    var result = brandUseCase.list(new BrandFilterDTO(name), page, size);
     return ResponseEntity.ok().body(result);
   }
 
@@ -54,33 +55,34 @@ public class BrandController {
       summary = "Listar (legado)",
       description = "End-point legado; prefira GET /brand com o parâmetro name")
   public ResponseEntity<?> searchBrands(
-      @RequestBody(required = false) BrandRequestDTO filter,
+      @RequestBody(required = false) BrandWebRequest filter,
       @RequestParam(name = "page", defaultValue = "0") @Min(0) int page,
       @RequestParam(name = "size", defaultValue = "15") @Min(1) @Max(50) int size) {
     var result =
-        brandInputBoundary.list(
-            new BrandFilterDTO(filter != null ? filter.name() : null), page, size);
+        brandUseCase.list(new BrandFilterDTO(filter != null ? filter.name() : null), page, size);
     return ResponseEntity.ok().body(result);
   }
 
   @GetMapping("{id}")
   public ResponseEntity<?> getById(@PathVariable("id") String brandId) {
-    var result = brandInputBoundary.getById(UUID.fromString(brandId));
+    var result = brandUseCase.getById(UUID.fromString(brandId));
     return ResponseEntity.ok().body(result);
   }
 
   @PutMapping("{id}")
   @PreAuthorize("hasAnyRole('ADMIN')")
   public ResponseEntity<?> update(
-      @PathVariable("id") String brandId, @RequestBody BrandRequestDTO requestModel) {
-    var result = brandInputBoundary.updateBrand(UUID.fromString(brandId), requestModel);
+      @PathVariable("id") String brandId, @RequestBody BrandWebRequest requestModel) {
+    var result =
+        brandUseCase.updateBrand(
+            UUID.fromString(brandId), new BrandRequestDTO(requestModel.name()));
     return ResponseEntity.ok().body(result);
   }
 
   @DeleteMapping("{id}")
   @PreAuthorize("hasAnyRole('ADMIN')")
   public ResponseEntity<?> delete(@PathVariable("id") String brandId) {
-    var result = brandInputBoundary.deleteBrand(UUID.fromString(brandId));
+    var result = brandUseCase.deleteBrand(UUID.fromString(brandId));
     return ResponseEntity.ok().body(result);
   }
 }
