@@ -1,22 +1,21 @@
-package com.ndlcommerce.adapters.persistence.brand;
+package com.ndlcommerce.adapters.out.persistence.jpa.brand;
 
 import com.ndlcommerce.application.dto.brand.BrandDbRequestDTO;
 import com.ndlcommerce.application.dto.brand.BrandGatewayResponseDTO;
 import com.ndlcommerce.application.model.PaginatedResult;
 import com.ndlcommerce.application.port.out.BrandRepositoryPort;
 import com.ndlcommerce.application.port.out.CurrentUserProvider;
-import com.ndlcommerce.application.port.out.JpaBrandRepository;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.domain.*;
 
 public class BrandPersistenceAdapter implements BrandRepositoryPort {
 
-  private final JpaBrandRepository repository;
+  private final BrandJpaRepository repository;
   private final CurrentUserProvider currentUserProvider;
 
   public BrandPersistenceAdapter(
-      JpaBrandRepository repository, CurrentUserProvider currentUserProvider) {
+      BrandJpaRepository repository, CurrentUserProvider currentUserProvider) {
     this.repository = repository;
     this.currentUserProvider = currentUserProvider;
   }

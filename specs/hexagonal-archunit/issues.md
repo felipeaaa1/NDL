@@ -551,11 +551,11 @@ entity<->DTO.
 nomear por papel.
 
 **Tarefas:**
-- [ ] Renomear `BrandJpaEntity` -> `BrandJpaEntity` (mantendo `@Table`).
-- [ ] Renomear `BrandPersistenceAdapter` -> `BrandPersistenceAdapter` implementando a porta.
-- [ ] Mover o repositório; conferir `@EnableJpaRepositories`/entity scan.
-- [ ] Verificar que `JpaProduct*` ainda compila (referencia Brand).
-- [ ] Conferir que nada fora de `adapters.out` importa `BrandJpaEntity`.
+- [x] Renomear `BrandDataMapper` -> `BrandJpaEntity` (mantendo `@Table`).
+- [x] Renomear `JpaBrand` -> `BrandPersistenceAdapter` implementando a porta.
+- [x] Mover o repositório (`BrandJpaRepository`); conferir `@EnableJpaRepositories`/entity scan.
+- [x] Verificar que `JpaProduct*` ainda compila (referencia Brand).
+- [x] Conferir que nada fora de `adapters.out` importa `BrandJpaEntity`.
 
 **Dicas/perguntas:**
 - Preciso de um mapper entity<->DTO? Onde fica (mesmo pacote)?

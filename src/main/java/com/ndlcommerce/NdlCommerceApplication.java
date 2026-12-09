@@ -72,6 +72,7 @@ public class NdlCommerceApplication {
         "com.ndlcommerce.useCase",
         "com.ndlcommerce.application.service",
         "com.ndlcommerce.adapters.persistence.*",
+        "com.ndlcommerce.adapters.out.persistence.jpa.*",
         // tinha esquecido a camada de persistencia, com isso não tinha instanciado a
         // UserRegisterInteractor pq não tinha nenhuma classe implementando a UserRegisterDsGateway,
         // que no caso quem ta implementando é a JpaUser.java
