@@ -8,6 +8,7 @@ import com.ndlcommerce.application.dto.brand.BrandDbRequestDTO;
 import com.ndlcommerce.application.dto.brand.BrandGatewayResponseDTO;
 import com.ndlcommerce.application.model.PaginatedResult;
 import com.ndlcommerce.application.port.out.CurrentUserProvider;
+import com.ndlcommerce.application.port.out.JpaBrandRepository;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -19,15 +20,16 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 
-class JpaBrandTest {
+class BrandPersistenceAdapterTest {
 
   private final JpaBrandRepository repository = mock(JpaBrandRepository.class);
   private final CurrentUserProvider currentUser = mock(CurrentUserProvider.class);
-  private final JpaBrand adapter = new JpaBrand(repository, currentUser);
+  private final BrandPersistenceAdapter adapter =
+      new BrandPersistenceAdapter(repository, currentUser);
   private final UUID loggedUserId = UUID.randomUUID();
 
-  private BrandDataMapper existing(UUID id, String name) {
-    BrandDataMapper mapper = new BrandDataMapper(name, UUID.randomUUID());
+  private BrandJpaEntity existing(UUID id, String name) {
+    BrandJpaEntity mapper = new BrandJpaEntity(name, UUID.randomUUID());
     mapper.setId(id);
     mapper.setCreatedAt(LocalDateTime.now());
     return mapper;
@@ -56,15 +58,15 @@ class JpaBrandTest {
   @Test
   void givenLoggedUser_whenSave_thenSetCreatedByAndReturnGatewayResponse() {
     loggedUser();
-    when(repository.save(any(BrandDataMapper.class)))
+    when(repository.save(any(BrandJpaEntity.class)))
         .thenAnswer(
             invocation -> {
-              BrandDataMapper saved = invocation.getArgument(0);
+              BrandJpaEntity saved = invocation.getArgument(0);
               saved.setId(UUID.randomUUID());
               saved.setCreatedAt(LocalDateTime.now());
               return saved;
             });
-    ArgumentCaptor<BrandDataMapper> captor = ArgumentCaptor.forClass(BrandDataMapper.class);
+    ArgumentCaptor<BrandJpaEntity> captor = ArgumentCaptor.forClass(BrandJpaEntity.class);
 
     BrandGatewayResponseDTO result = adapter.save(new BrandDbRequestDTO("Nike"));
 
@@ -78,7 +80,7 @@ class JpaBrandTest {
   @Test
   void givenActiveBrand_whenGetById_thenMapToGatewayResponse() {
     UUID id = UUID.randomUUID();
-    BrandDataMapper mapper = existing(id, "Nike");
+    BrandJpaEntity mapper = existing(id, "Nike");
     when(repository.findByIdAndActiveTrue(id)).thenReturn(Optional.of(mapper));
 
     assertThat(adapter.getById(id))
@@ -96,7 +98,7 @@ class JpaBrandTest {
   @Test
   void givenNewName_whenUpdate_thenChangeNameAndSetUpdatedBy() {
     UUID id = UUID.randomUUID();
-    BrandDataMapper mapper = existing(id, "Old");
+    BrandJpaEntity mapper = existing(id, "Old");
     when(repository.findByIdAndActiveTrue(id)).thenReturn(Optional.of(mapper));
     when(repository.save(mapper)).thenReturn(mapper);
     loggedUser();
@@ -110,7 +112,7 @@ class JpaBrandTest {
   @Test
   void givenEmptyName_whenUpdate_thenKeepCurrentName() {
     UUID id = UUID.randomUUID();
-    BrandDataMapper mapper = existing(id, "Old");
+    BrandJpaEntity mapper = existing(id, "Old");
     when(repository.findByIdAndActiveTrue(id)).thenReturn(Optional.of(mapper));
     when(repository.save(mapper)).thenReturn(mapper);
     loggedUser();
@@ -130,7 +132,7 @@ class JpaBrandTest {
   @Test
   void givenActiveBrand_whenDelete_thenSoftDeleteAndSetUpdatedBy() {
     UUID id = UUID.randomUUID();
-    BrandDataMapper mapper = existing(id, "Nike");
+    BrandJpaEntity mapper = existing(id, "Nike");
     when(repository.findByIdAndActiveTrue(id)).thenReturn(Optional.of(mapper));
     loggedUser();
 
@@ -156,7 +158,7 @@ class JpaBrandTest {
   void givenNullName_whenList_thenQueryWithoutNameFilter() {
     when(repository.findAll(any(Example.class), any(Pageable.class)))
         .thenReturn(new PageImpl<>(List.of()));
-    ArgumentCaptor<Example<BrandDataMapper>> captor = ArgumentCaptor.forClass(Example.class);
+    ArgumentCaptor<Example<BrandJpaEntity>> captor = ArgumentCaptor.forClass(Example.class);
 
     PaginatedResult<BrandGatewayResponseDTO> result =
         adapter.list(new BrandDbRequestDTO(null), 0, 15);
@@ -169,8 +171,9 @@ class JpaBrandTest {
   @Test
   void givenFilterAndPagination_whenList_thenMapResultAndUseDeterministicSort() {
     JpaBrandRepository repository = mock(JpaBrandRepository.class);
-    JpaBrand adapter = new JpaBrand(repository, mock(CurrentUserProvider.class));
-    BrandDataMapper mapper = new BrandDataMapper("Nike", UUID.randomUUID());
+    BrandPersistenceAdapter adapter =
+        new BrandPersistenceAdapter(repository, mock(CurrentUserProvider.class));
+    BrandJpaEntity mapper = new BrandJpaEntity("Nike", UUID.randomUUID());
     mapper.setId(UUID.randomUUID());
     mapper.setCreatedAt(LocalDateTime.now());
     when(repository.findAll(any(), any(Pageable.class)))

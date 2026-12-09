@@ -15,7 +15,7 @@ import org.hibernate.annotations.UpdateTimestamp;
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
 @Entity
 @Table(name = "brand", schema = "ecommerce")
-public class BrandDataMapper {
+public class BrandJpaEntity {
 
   @Id
   @GeneratedValue(strategy = GenerationType.UUID)
@@ -42,13 +42,13 @@ public class BrandDataMapper {
   @Column(name = "updated_at")
   private LocalDateTime updatedAt;
 
-  public BrandDataMapper(String name, UUID createdBy) {
+  public BrandJpaEntity(String name, UUID createdBy) {
     this.name = name;
     this.createdBy = createdBy;
     this.active = true;
   }
 
-  public BrandDataMapper(String name) {
+  public BrandJpaEntity(String name) {
     this.name = name;
     this.active = true;
   }
