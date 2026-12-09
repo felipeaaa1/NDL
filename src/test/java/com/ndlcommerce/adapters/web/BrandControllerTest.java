@@ -10,6 +10,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.ndlcommerce.adapters.in.web.BrandController;
 import com.ndlcommerce.application.dto.brand.BrandFilterDTO;
 import com.ndlcommerce.application.dto.brand.BrandResponseDTO;
 import com.ndlcommerce.application.model.PaginatedResult;

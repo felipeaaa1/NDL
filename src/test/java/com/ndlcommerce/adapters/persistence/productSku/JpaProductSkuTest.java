@@ -29,7 +29,7 @@ class JpaProductSkuTest {
   }
 
   /*
-   * Verifica se a projection retornada pelo repository é convertida corretamente para o DTO
+   * Verifica se a projection retornada pelo repository é convertida corretamente para o dto
    * público do SKU. Mudanças futuras não podem perder dados, alterar a geração do slug ou remover
    * a ordenação determinística por data de criação e ID enviada ao repository.
    */
