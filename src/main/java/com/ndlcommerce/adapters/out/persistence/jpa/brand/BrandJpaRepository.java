@@ -1,11 +1,10 @@
-package com.ndlcommerce.application.port.out;
+package com.ndlcommerce.adapters.out.persistence.jpa.brand;
 
-import com.ndlcommerce.adapters.persistence.brand.BrandJpaEntity;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
 
-public interface JpaBrandRepository extends JpaRepository<BrandJpaEntity, UUID> {
+public interface BrandJpaRepository extends JpaRepository<BrandJpaEntity, UUID> {
   Optional<BrandJpaEntity> findByIdAndActiveTrue(UUID uuid);
 
   boolean existsByNameAndActiveTrue(String name);
