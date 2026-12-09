@@ -5,16 +5,18 @@ import com.ndlcommerce.application.dto.brand.BrandGatewayResponseDTO;
 import com.ndlcommerce.application.model.PaginatedResult;
 import com.ndlcommerce.application.port.out.BrandRepositoryPort;
 import com.ndlcommerce.application.port.out.CurrentUserProvider;
+import com.ndlcommerce.application.port.out.JpaBrandRepository;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.domain.*;
 
-public class JpaBrand implements BrandRepositoryPort {
+public class BrandPersistenceAdapter implements BrandRepositoryPort {
 
   private final JpaBrandRepository repository;
   private final CurrentUserProvider currentUserProvider;
 
-  public JpaBrand(JpaBrandRepository repository, CurrentUserProvider currentUserProvider) {
+  public BrandPersistenceAdapter(
+      JpaBrandRepository repository, CurrentUserProvider currentUserProvider) {
     this.repository = repository;
     this.currentUserProvider = currentUserProvider;
   }
@@ -26,15 +28,15 @@ public class JpaBrand implements BrandRepositoryPort {
 
   @Override
   public BrandGatewayResponseDTO save(BrandDbRequestDTO dbRequest) {
-    BrandDataMapper brandDataMapper =
-        new BrandDataMapper(dbRequest.name(), currentUserProvider.getCurrentUserId());
-    return toGatewayResponse(repository.save(brandDataMapper));
+    BrandJpaEntity brandJpaEntity =
+        new BrandJpaEntity(dbRequest.name(), currentUserProvider.getCurrentUserId());
+    return toGatewayResponse(repository.save(brandJpaEntity));
   }
 
   @Override
   public PaginatedResult<BrandGatewayResponseDTO> list(
       BrandDbRequestDTO filter, int page, int size) {
-    BrandDataMapper dataMapper = new BrandDataMapper(filter.getName());
+    BrandJpaEntity dataMapper = new BrandJpaEntity(filter.getName());
 
     ExampleMatcher matcher =
         ExampleMatcher.matching()
@@ -43,11 +45,11 @@ public class JpaBrand implements BrandRepositoryPort {
             .withIgnorePaths("id", "createdBy", "createdAt", "updatedBy", "updatedAt")
             .withStringMatcher(ExampleMatcher.StringMatcher.CONTAINING);
 
-    Example<BrandDataMapper> example = Example.of(dataMapper, matcher);
+    Example<BrandJpaEntity> example = Example.of(dataMapper, matcher);
 
     Pageable pageable =
         PageRequest.of(page, size, Sort.by(Sort.Order.asc("name"), Sort.Order.asc("id")));
-    Page<BrandDataMapper> pageResult = repository.findAll(example, pageable);
+    Page<BrandJpaEntity> pageResult = repository.findAll(example, pageable);
 
     return new PaginatedResult<>(
         pageResult.getContent().stream().map(this::toGatewayResponse).toList(),
@@ -71,38 +73,38 @@ public class JpaBrand implements BrandRepositoryPort {
 
   @Override
   public BrandGatewayResponseDTO update(UUID uuid, BrandDbRequestDTO dbRequestDTO) {
-    Optional<BrandDataMapper> optional = repository.findByIdAndActiveTrue(uuid);
+    Optional<BrandJpaEntity> optional = repository.findByIdAndActiveTrue(uuid);
 
     if (optional.isEmpty()) {
       return null;
     }
 
-    BrandDataMapper brandDataMapper = optional.get();
+    BrandJpaEntity brandJpaEntity = optional.get();
 
-    brandDataMapper.setName(
-        dbRequestDTO.getName().isEmpty() ? brandDataMapper.getName() : dbRequestDTO.getName());
-    brandDataMapper.setUpdatedBy(currentUserProvider.getCurrentUserId());
+    brandJpaEntity.setName(
+        dbRequestDTO.getName().isEmpty() ? brandJpaEntity.getName() : dbRequestDTO.getName());
+    brandJpaEntity.setUpdatedBy(currentUserProvider.getCurrentUserId());
 
-    return toGatewayResponse(repository.save(brandDataMapper));
+    return toGatewayResponse(repository.save(brandJpaEntity));
   }
 
   @Override
   public void delete(UUID uuid) {
-    Optional<BrandDataMapper> optional = repository.findByIdAndActiveTrue(uuid);
+    Optional<BrandJpaEntity> optional = repository.findByIdAndActiveTrue(uuid);
 
     if (optional.isEmpty()) {
       return;
     }
 
-    BrandDataMapper brandDataMapper = optional.get();
+    BrandJpaEntity brandJpaEntity = optional.get();
 
-    brandDataMapper.setUpdatedBy(currentUserProvider.getCurrentUserId());
-    brandDataMapper.setActive(false);
+    brandJpaEntity.setUpdatedBy(currentUserProvider.getCurrentUserId());
+    brandJpaEntity.setActive(false);
 
-    repository.save(brandDataMapper);
+    repository.save(brandJpaEntity);
   }
 
-  private BrandGatewayResponseDTO toGatewayResponse(BrandDataMapper brand) {
+  private BrandGatewayResponseDTO toGatewayResponse(BrandJpaEntity brand) {
     return new BrandGatewayResponseDTO(brand.getId(), brand.getName(), brand.getCreatedAt());
   }
 }

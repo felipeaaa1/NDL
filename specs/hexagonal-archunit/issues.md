@@ -36,7 +36,7 @@ o que é porta in x out; escrever decisão com trade-offs.
 - Hoje o `Presenter` lança exceções HTTP-like (`BusinessException`). Quem deve
   conhecer "erro de negócio": domain, application ou adapter web?
 - Em hexagonal, quem "dirige" (driving) e quem "é dirigido" (driven)? Em qual
-  lado está o controller? E o `JpaBrand`?
+  lado está o controller? E o `BrandPersistenceAdapter`?
 - Em que a regra de dependência de Clean e Hexagonal é igual? O que muda?
 
 **Arquivos prováveis:** `docs/adr/0001-...md` (novo), consulta a `AGENTS.md`.
@@ -393,7 +393,7 @@ passa sem congelamento.
 
 **Necessidade/contexto:** Brand foi escolhida por ser a mais simples: gateway
 já retorna `BrandGatewayResponseDTO`, interactor sem imports de `adapters`,
-~120 linhas, controller de ~86. Mas `JpaBrand` usa `SecurityFilter` (config).
+~120 linhas, controller de ~86. Mas `BrandPersistenceAdapter` usa `SecurityFilter` (config).
 
 **Objetivo:** garantir que o comportamento esteja coberto antes do refactor.
 
@@ -440,7 +440,7 @@ nomear portas pelo **papel** e não pela tecnologia.
 - [x] `BrandInputBoundary` -> `application.port.in` (considere renomear para
       `BrandUseCase`, conforme ADR T1-01).
 - [x] `BrandRegisterDsGateway`, `BrandPresenter` -> `application.port.out`.
-- [x] Atualizar imports (controller, interactor, `JpaBrand`, formatter, testes).
+- [x] Atualizar imports (controller, interactor, `BrandPersistenceAdapter`, formatter, testes).
 - [x] Verificar se o nome `DsGateway` ainda faz sentido (ex.:
       `BrandRepositoryPort`).
 
@@ -499,7 +499,7 @@ jakarta/adapters/config" passa **para Brand** (ver T1-13).
 
 ## [TRILHA-1] T1-10 — Brand: isolar o usuário logado atrás de uma porta
 
-**Necessidade/contexto:** `JpaBrand` recebe `SecurityFilter` (`config`) e
+**Necessidade/contexto:** `BrandPersistenceAdapter` recebe `SecurityFilter` (`config`) e
 `UserDataMapper` (entidade JPA de outro agregado) só para preencher
 `createdBy`/`updatedBy`. Isso acopla persistência a segurança e impediria um
 adapter Mongo (trilha 2).
@@ -517,7 +517,7 @@ transversais; por que "quem sou eu" é uma porta.
       (`CurrentUser` em `adapters.persistence.user`, pois consulta
       `JpaUserRepository`; em `adapters.in` violaria a regra ArchUnit
       "inbound não depende de outbound").
-- [x] Trocar `JpaBrand` para depender da porta.
+- [x] Trocar `BrandPersistenceAdapter` para depender da porta.
 - [x] Ajustar testes (mock da porta, sem SecurityContext) e criar
       `CurrentUserTest`.
 
@@ -530,7 +530,7 @@ transversais; por que "quem sou eu" é uma porta.
 `adapters/persistence/brand/JpaBrand`, novo
 `application/port/out/CurrentUserProvider`.
 
-**Critério de pronto:** `JpaBrand` sem import de `config`/`user`
+**Critério de pronto:** `BrandPersistenceAdapter` sem import de `config`/`user`
 (`grep`); `./mvnw -Dtest='*Brand*' test` verde.
 
 **Dependências:** T1-08.
@@ -540,7 +540,7 @@ transversais; por que "quem sou eu" é uma porta.
 
 ## [TRILHA-1] T1-11 — Brand: mover persistência para `adapters.out.persistence.jpa`
 
-**Necessidade/contexto:** `BrandDataMapper` é `@Entity`; `JpaBrand` implementa
+**Necessidade/contexto:** `BrandJpaEntity` é `@Entity`; `BrandPersistenceAdapter` implementa
 o gateway; `JpaBrandRepository` é Spring Data.
 
 **Objetivo:** pacote `adapters.out.persistence.jpa.brand` com
@@ -551,8 +551,8 @@ entity<->DTO.
 nomear por papel.
 
 **Tarefas:**
-- [ ] Renomear `BrandDataMapper` -> `BrandJpaEntity` (mantendo `@Table`).
-- [ ] Renomear `JpaBrand` -> `BrandPersistenceAdapter` implementando a porta.
+- [ ] Renomear `BrandJpaEntity` -> `BrandJpaEntity` (mantendo `@Table`).
+- [ ] Renomear `BrandPersistenceAdapter` -> `BrandPersistenceAdapter` implementando a porta.
 - [ ] Mover o repositório; conferir `@EnableJpaRepositories`/entity scan.
 - [ ] Verificar que `JpaProduct*` ainda compila (referencia Brand).
 - [ ] Conferir que nada fora de `adapters.out` importa `BrandJpaEntity`.
@@ -563,9 +563,9 @@ nomear por papel.
 - Mudar o nome de classe muda o nome da tabela? (veja `@Table`).
 
 **Arquivos prováveis:** `adapters/persistence/brand/*`,
-`adapters/persistence/product/*` (referências), testes `JpaBrandTest`.
+`adapters/persistence/product/*` (referências), testes `BrandPersistenceAdapterTest`.
 
-**Critério de pronto:** `./mvnw verify` verde; `JpaBrandTest` (renomeado) verde.
+**Critério de pronto:** `./mvnw verify` verde; `BrandPersistenceAdapterTest` (renomeado) verde.
 
 **Dependências:** T1-08, T1-10.
 **Labels:** `trilha-1`, `refactor`, `arquitetura`.
@@ -762,7 +762,7 @@ store.
 
 **Necessidade/contexto:** `UserRegisterInteractor` importa 3 pacotes
 proibidos; `UserDataMapper` (entidade JPA) é usado por `SecurityFilter`,
-`JpaBrand`, etc. `EmailValidationDsGateway` importa `adapters`.
+`BrandPersistenceAdapter`, etc. `EmailValidationDsGateway` importa `adapters`.
 
 **Objetivo:** User/EmailValidation hexagonais.
 

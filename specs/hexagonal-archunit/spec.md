@@ -16,7 +16,7 @@ O repositório se diz Clean Architecture (`entity`, `useCase`, `adapters`,
   mora em `adapters.persistence.*`, e lança exceções de `config.exception`.
 - `useCase.request.*` DTOs importam `jakarta`/`config` (validação, exceções).
 - `config` mistura beans de segurança, e-mail e exceções; `SecurityFilter`
-  depende de `adapters.persistence.user` e é injetado em `JpaBrand`/`JpaCategory`
+  depende de `adapters.persistence.user` e é injetado em `BrandPersistenceAdapter`/`JpaCategory`
   para obter o usuário logado (auditoria).
 - Beans são registrados por um scanner manual em `NdlCommerceApplication`
   (`genericApplicationContext`), não só por `@Component`.
@@ -27,7 +27,7 @@ O repositório se diz Clean Architecture (`entity`, `useCase`, `adapters`,
 `BrandRegisterDsGateway` já devolve `BrandGatewayResponseDTO` (não a entidade
 JPA); `BrandRegisterInteractor` não importa nada de `adapters`; tem 7 métodos
 simples (CRUD + `existsBy*`); possui testes (`BrandRegisterInteractorTests`,
-`JpaBrandTest`, `BrandControllerTest`, `BrandResponseFormatterTest`,
+`BrandPersistenceAdapterTest`, `BrandControllerTest`, `BrandResponseFormatterTest`,
 `CommonBrandTest`, `CommonBrandFactoryImpTest`). Category fica em segundo
 lugar porque o gateway vaza a entidade JPA e **não tem testes** (escreva-os
 antes de mexer).
