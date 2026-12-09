@@ -654,23 +654,84 @@ igual (testes de controller sem alteração de expectativas).
 **Necessidade/contexto:** Brand está migrado; é hora de travar o que
 aprendeu para impedir regressão e servir de molde às outras features.
 
-**Objetivo:** regras estritas e específicas, tirando Brand do freeze.
+**Objetivo:** proteger os pacotes migrados com regras estritas, sem freeze,
+e remover os registros obsoletos de Brand. Os ciclos globais legados continuam
+congelados até as tarefas que eliminam suas dependências.
 
 **O que você vai aprender:** `classes().that().resideInAPackage(..)
 .should().beInterfaces()`, `haveSimpleNameEndingWith`, `slices()
 .matching("..adapters.(*)..").should().beFreeOfCycles()`.
 
 **Tarefas:**
-- [ ] Regra: classes em `..port.in..` e `..port.out..` são interfaces.
-- [ ] Regra: `..application..` não depende de `..adapters..`, `..config..`,
+- [x] Regra: classes em `..port.in..` e `..port.out..` são interfaces.
+- [x] Regra: `..application..` não depende de `..adapters..`, `..config..`,
       `jakarta..`, `org.springframework..` (listar exceções explícitas).
-- [ ] Regra: `..adapters.in..` não depende de `..adapters.out..`.
-- [ ] Regra: `..adapters.out..` não depende de `..adapters.in..`.
-- [ ] Regra: sem ciclos entre fatias (`slices`).
-- [ ] Naming: `*Controller` em `adapters.in.web`; `*PersistenceAdapter` em
+- [x] Regra: `..adapters.in..` não depende de `..adapters.out..`.
+- [x] Regra: `..adapters.out..` não depende de `..adapters.in..`.
+- [x] Regra: sem ciclos entre fatias (`slices`).
+- [x] Naming: `*Controller` em `adapters.in.web`; `*PersistenceAdapter` em
       `adapters.out`; `*JpaEntity` com `@Entity`; `*Service` em
       `application.service`.
-- [ ] Remover do store as violações de Brand e confirmar que o store diminuiu.
+- [x] Remover do store as violações obsoletas de Brand e confirmar que o
+      store diminuiu.
+
+**Implementação e escopo incremental:**
+- Em `src/test/java/com/ndlcommerce/architecture/HexagonalRulesTest.java`,
+  reutilizaram-se as regras de application, interfaces e inbound já existentes;
+  foi removida a duplicação da regra de portas. Não é necessário criar outra
+  regra para `config`: ela já integra a proibição de frameworks/configuração.
+- As regras dos pacotes migrados não usam `allowEmptyShould(true)` nem freeze.
+  `application` não possui exceções para adapters, config, Jakarta ou Spring.
+- A regra inbound também proíbe acesso a `adapters.persistence` legado.
+  A nova regra outbound proíbe dependências em `adapters.in`.
+- O naming de controllers vale para todo `*Controller`, exceto seis classes
+  legadas explicitamente identificadas pelo nome completo em `adapters.web`:
+  `AuthenticationController`, `CategoryController`, `CustomerController`,
+  `ProductController`, `ProductSkuController` e `UserController`.
+  Não há exceção para novos controllers nesse pacote. Ao mover cada classe,
+  remover sua exceção; o novo nome completo já será cobrado pela regra.
+- `*PersistenceAdapter` deve estar em `adapters.out`; `*JpaEntity` precisa
+  de `@Entity`. Não se alteraram as classes de produção para satisfazer naming.
+- O naming de serviços também seleciona `*Interactor`, preservando o nome
+  `BrandRegisterInteractor` e garantindo uma seleção real, não vazia.
+  Interactors em `useCase` permanecem fora dessa regra durante sua migração.
+  As únicas exceções nominais de serviços são
+  `com.ndlcommerce.config.AuthorizationService`,
+  `com.ndlcommerce.config.EmailService` e
+  `com.ndlcommerce.config.TokenService`; revisar essas exceções na migração
+  de segurança/e-mail. Elas não autorizam novos serviços em `config`.
+- A nova regra estrita de ciclos usa
+  `com.ndlcommerce.adapters.(*)..`: verifica as fatias `in`, `out` e os
+  agrupamentos legados de adapters. Não verifica todos os ciclos internos
+  de cada fatia nem substitui a regra global congelada.
+- Foi ativada com `@ArchTest` a regra Jakarta dos DTOs legados, que estava
+  declarada mas não era executada. Sua atualização removeu somente os seis
+  registros antigos de `useCase.request.brand.BrandRequestDTO`: 47 → 41
+  registros. Os demais stores e o mapeamento `stored.rules` não mudaram.
+- A dependência preexistente do presenter Brand em exceções de `config`
+  continua sendo dívida arquitetural, não uma direção Hexagonal válida.
+  Os ciclos globais permanecem no baseline; seu tratamento não foi
+  antecipado nesta tarefa.
+
+**Evidências de verificação:**
+- `.\mvnw.cmd clean "-Dtest=ArchitectureSmokeTest,HexagonalRulesTest" "-Darchunit.freeze.store.default.allowStoreUpdate=true" test`:
+  19 testes aprovados; atualização restrita à remoção de registros obsoletos,
+  com `freeze.refreeze=false`. O diff do store contém apenas seis remoções.
+- Prova negativa com cinco arquivos temporários e dependências efetivas em
+  bytecode: classe concreta em porta, application dependendo de adapter,
+  config, Jakarta e Spring, dependências in/out recíprocas, ciclo e os
+  quatro casos de naming incorreto. As dez regras estritas envolvidas
+  falharam como esperado; a regra global congelada também rejeitou os novos
+  ciclos (18 testes, 11 falhas esperadas). Nenhum baseline foi atualizado
+  nessa prova. Os cinco arquivos foram removidos antes da validação final.
+- `.\mvnw.cmd clean verify spotless:check`: **BUILD SUCCESS**, 160 testes,
+  zero falhas, erros ou skips; 169 arquivos Java aprovados no Spotless.
+  Essa execução incluiu os 19 testes de arquitetura e o carregamento do
+  contexto Spring, sem liberar atualização/criação/refreeze do store.
+- Usar compilação limpa ao atualizar o baseline: a primeira execução sem
+  `clean` encontrou descrições de lambdas diferentes no bytecode existente.
+  As remoções incidentais nos outros dois stores foram desfeitas antes
+  da recompilação; não se adotou refreeze para esconder a divergência.
 
 **Dicas/perguntas:**
 - `adapters.in` pode usar DTOs de `application`? E `adapters.in.web`
