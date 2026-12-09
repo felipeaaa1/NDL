@@ -477,8 +477,8 @@ entrada web x command de aplicação.
 - [x] Mover o interactor para `application.service`.
 - [x] Mover os DTOs para `application.dto`.
 - [x] Remover anotações `jakarta.validation` do que ficar em `application`:
-      criar `BrandWebRequest` em `adapters.in.web.dto` com as anotações e
-      converter para o command.
+      criar `BrandWebRequestDTO` em `adapters.in.web.dto` com as anotações e
+  converter para o command.
 - [x] Remover dependência de `config.exception` conforme decisão da T1-01.
 
 **Dicas/perguntas:**
@@ -585,13 +585,52 @@ beans/wiring em `config`.
 scanner manual registra beans.
 
 **Tarefas:**
-- [ ] Mover `BrandController` -> `adapters.in.web`.
-- [ ] Mover `BrandResponseFormatter` -> `adapters.in.web.presenter`.
-- [ ] Controller depende só da porta `in` (nunca do service concreto).
-- [ ] Revisar como o service é instanciado (scanner manual): o service em
+- [x] Mover `BrandController` -> `adapters.in.web`.
+- [x] Mover `BrandResponseFormatter` -> `adapters.in.web.presenter`.
+- [x] Mover o DTO web de Brand para `adapters.in.web.dto` e manter o DTO de
+      aplicação em `application.dto.brand`.
+- [x] Controller depende só da porta `in` (nunca do service concreto).
+- [x] Revisar como o service é instanciado (scanner manual): o service em
       `application` não deve ter `@Component`; o wiring fica em `config`
       (`@Configuration` com `@Bean`) ou no scanner — decida e documente.
-- [ ] Rodar `NdlCommerceApplicationTests` e o `BrandControllerTest`.
+- [x] Rodar `NdlCommerceApplicationTests` e o `BrandControllerTest`.
+
+**Decisão de wiring:** manter o `BrandRegisterInteractor` no scanner manual
+de `NdlCommerceApplication`, que inclui `com.ndlcommerce.application.service`.
+Assim, o service permanece sem anotações Spring. O `BrandResponseFormatter`
+é descoberto pelo component scan padrão, usando `@Component` no adapter web.
+
+**Evidências — 2026-12-09:**
+- Corrigido o filtro do scanner para excluir classes com sufixo `DTO`
+  (maiúsculo); `NdlCommerceScannerTest` cobre a exclusão de um DTO de
+  Category e a inclusão do service de Brand.
+- O DTO web mantém o nome original `BrandWebRequestDTO`, em `adapters.in.web.dto`;
+  `BrandRequestDTO` permanece em `application.dto.brand`.
+- `.\mvnw.cmd clean verify`: 153 testes, sem falhas, erros ou skips,
+  incluindo contexto, contrato HTTP de Brand e arquitetura, sem overrides
+  das propriedades de freeze.
+- Atualização controlada do store de ciclos após diagnóstico completo, sem
+  dependências omitidas: permanecem os três caminhos `adapters -> config ->
+  adapters`, `adapters -> useCase -> adapters` e `adapters -> useCase ->
+  config -> adapters`. O diff do código confirma que a mudança de pacote
+  do presenter preserva suas dependências de exceções em `config`, dívida
+  preexistente a tratar na reorganização de exceções (T1-18).
+- A descrição resumida do primeiro ciclo mudou: as duas chamadas do
+  presenter de Brand saíram das primeiras 20 dependências exibidas e deram
+  lugar a duas chamadas preexistentes de `UserResponseFormatter`. Não
+  foram introduzidas novas arestas entre as fatias. Esta substituição
+  justificada do relatório não representa redução nem eliminação do ciclo.
+  Os demais registros do store não mudaram em conteúdo.
+- O refreeze foi usado apenas na atualização controlada; os padrões
+  `allowStoreUpdate=false`, `allowStoreCreation=false` e `refreeze=false`
+  permanecem preservados.
+- Validação final: `.\mvnw.cmd "-Dtest=NdlCommerceScannerTest,HexagonalRulesTest"
+  test spotless:check` passou com 12 testes e todos os 169 arquivos Java
+  aprovados na formatação. A execução inicial detectou apenas uma quebra
+  de linha no teste novo, corrigida antes desta confirmação.
+- Confirmação final após manter o nome original do DTO:
+  `.\mvnw.cmd clean verify spotless:check` terminou com `BUILD SUCCESS`,
+  153 testes sem falhas, erros ou skips e formatação aprovada.
 
 **Dicas/perguntas:**
 - Hoje, por que o service precisa ser descoberto pelo scanner e não por

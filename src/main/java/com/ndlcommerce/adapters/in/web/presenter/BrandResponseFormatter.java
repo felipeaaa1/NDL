@@ -1,4 +1,4 @@
-package com.ndlcommerce.adapters.persistence.brand;
+package com.ndlcommerce.adapters.in.web.presenter;
 
 import com.ndlcommerce.application.dto.brand.BrandResponseDTO;
 import com.ndlcommerce.application.model.PaginatedResult;
@@ -10,7 +10,9 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
+import org.springframework.stereotype.Component;
 
+@Component
 public class BrandResponseFormatter implements BrandPresenter {
 
   private static final Map<String, RuntimeException> ERRORS =
