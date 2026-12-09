@@ -1,4 +1,4 @@
-package com.ndlcommerce.adapters.persistence.brand;
+package com.ndlcommerce.adapters.out.persistence.jpa.brand;
 
 import jakarta.persistence.*;
 import java.time.LocalDateTime;

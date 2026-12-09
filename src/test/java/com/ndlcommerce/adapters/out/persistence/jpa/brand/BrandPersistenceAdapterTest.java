@@ -1,4 +1,4 @@
-package com.ndlcommerce.adapters.persistence.brand;
+package com.ndlcommerce.adapters.out.persistence.jpa.brand;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -8,7 +8,6 @@ import com.ndlcommerce.application.dto.brand.BrandDbRequestDTO;
 import com.ndlcommerce.application.dto.brand.BrandGatewayResponseDTO;
 import com.ndlcommerce.application.model.PaginatedResult;
 import com.ndlcommerce.application.port.out.CurrentUserProvider;
-import com.ndlcommerce.application.port.out.JpaBrandRepository;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -22,7 +21,7 @@ import org.springframework.data.domain.Sort;
 
 class BrandPersistenceAdapterTest {
 
-  private final JpaBrandRepository repository = mock(JpaBrandRepository.class);
+  private final BrandJpaRepository repository = mock(BrandJpaRepository.class);
   private final CurrentUserProvider currentUser = mock(CurrentUserProvider.class);
   private final BrandPersistenceAdapter adapter =
       new BrandPersistenceAdapter(repository, currentUser);
@@ -170,7 +169,7 @@ class BrandPersistenceAdapterTest {
 
   @Test
   void givenFilterAndPagination_whenList_thenMapResultAndUseDeterministicSort() {
-    JpaBrandRepository repository = mock(JpaBrandRepository.class);
+    BrandJpaRepository repository = mock(BrandJpaRepository.class);
     BrandPersistenceAdapter adapter =
         new BrandPersistenceAdapter(repository, mock(CurrentUserProvider.class));
     BrandJpaEntity mapper = new BrandJpaEntity("Nike", UUID.randomUUID());
