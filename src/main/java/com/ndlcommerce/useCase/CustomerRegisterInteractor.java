@@ -81,7 +81,7 @@ public class CustomerRegisterInteractor implements CustomerInputBoundary {
   @Override
   public List<CustomerResponseDTO> list(CustomerFilterDTO filter, int page, int size) {
 
-    // DTO usado no gateway (similar ao UserDbRequestDTO)
+    // dto usado no gateway (similar ao UserDbRequestDTO)
     CustomerDbRequestDTO dbFilter =
         new CustomerDbRequestDTO(
             filter != null ? filter.getName() : null,

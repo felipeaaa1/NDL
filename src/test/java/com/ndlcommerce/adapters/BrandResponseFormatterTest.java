@@ -3,7 +3,7 @@ package com.ndlcommerce.adapters;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.ndlcommerce.adapters.persistence.brand.BrandResponseFormatter;
+import com.ndlcommerce.adapters.in.web.presenter.BrandResponseFormatter;
 import com.ndlcommerce.application.dto.brand.BrandResponseDTO;
 import com.ndlcommerce.application.model.PaginatedResult;
 import com.ndlcommerce.config.exception.EntityAlreadyExistsException;
