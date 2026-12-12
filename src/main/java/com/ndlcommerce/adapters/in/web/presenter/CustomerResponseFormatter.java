@@ -1,13 +1,15 @@
-package com.ndlcommerce.adapters.persistence.customer;
+package com.ndlcommerce.adapters.in.web.presenter;
 
+import com.ndlcommerce.application.dto.customer.CustomerResponseDTO;
+import com.ndlcommerce.application.port.out.CustomerPresenter;
 import com.ndlcommerce.config.exception.BusinessException;
 import com.ndlcommerce.config.exception.EntityAlreadyExistsException;
-import com.ndlcommerce.useCase.interfaces.customer.CustomerPresenter;
-import com.ndlcommerce.useCase.request.customer.CustomerResponseDTO;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
+import org.springframework.stereotype.Component;
 
+@Component
 public class CustomerResponseFormatter implements CustomerPresenter {
 
   private static final Map<String, RuntimeException> ERRORS =

@@ -1,12 +1,13 @@
 package com.ndlcommerce.useCase.interfaces.user;
 
 import com.ndlcommerce.adapters.persistence.user.UserDataMapper;
+import com.ndlcommerce.application.port.out.UserLookupPort;
 import com.ndlcommerce.useCase.request.user.UserDbRequestDTO;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-public interface UserRegisterDsGateway {
+public interface UserRegisterDsGateway extends UserLookupPort {
   boolean existsByLogin(String login);
 
   boolean existsByEmail(String email);
@@ -17,7 +18,8 @@ public interface UserRegisterDsGateway {
 
   List<UserDataMapper> list(UserDbRequestDTO requestDTO);
 
-  Optional<UserDataMapper> getById(UUID userId);
+  /** Transitional: UserRegisterInteractor still needs the entity; remove when it migrates. */
+  Optional<UserDataMapper> findDataMapperById(UUID userId);
 
   UserDataMapper update(UUID uuid, UserDbRequestDTO userDsModel);
 

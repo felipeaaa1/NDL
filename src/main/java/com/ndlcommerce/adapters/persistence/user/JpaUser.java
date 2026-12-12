@@ -1,5 +1,6 @@
 package com.ndlcommerce.adapters.persistence.user;
 
+import com.ndlcommerce.application.dto.user.UserGatewayResponseDTO;
 import com.ndlcommerce.config.SecurityFilter;
 import com.ndlcommerce.useCase.interfaces.user.UserRegisterDsGateway;
 import com.ndlcommerce.useCase.request.user.UserDbRequestDTO;
@@ -81,7 +82,12 @@ public class JpaUser implements UserRegisterDsGateway {
   }
 
   @Override
-  public Optional<UserDataMapper> getById(UUID userId) {
+  public Optional<UserGatewayResponseDTO> getById(UUID userId) {
+    return repository.findById(userId).map(JpaUser::mapperToUserGatewayResponseDTO);
+  }
+
+  @Override
+  public Optional<UserDataMapper> findDataMapperById(UUID userId) {
     return repository.findById(userId);
   }
 
@@ -126,5 +132,15 @@ public class JpaUser implements UserRegisterDsGateway {
     UserDataMapper user = byId.get();
     user.setEmailValidated(true);
     repository.save(user);
+  }
+
+  private static UserGatewayResponseDTO mapperToUserGatewayResponseDTO(
+      UserDataMapper userDataMapper) {
+    return new UserGatewayResponseDTO(
+        userDataMapper.getId(),
+        userDataMapper.getLogin(),
+        userDataMapper.getType(),
+        userDataMapper.getEmail(),
+        userDataMapper.isEnabled());
   }
 }

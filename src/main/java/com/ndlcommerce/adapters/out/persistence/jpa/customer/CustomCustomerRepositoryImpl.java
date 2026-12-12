@@ -1,4 +1,4 @@
-package com.ndlcommerce.adapters.persistence.customer;
+package com.ndlcommerce.adapters.out.persistence.jpa.customer;
 
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
@@ -12,13 +12,13 @@ public class CustomCustomerRepositoryImpl implements CustomCustomerRepository {
   @PersistenceContext private EntityManager entityManager;
 
   @Override
-  public List<CustomerDataMapper> search(
+  public List<CustomerJpaEntity> search(
       String login, String name, String contact, Boolean active, Integer page, Integer size) {
 
     String jpql =
         """
             SELECT c
-            FROM CustomerDataMapper c
+            FROM CustomerJpaEntity c
             JOIN c.user u
             WHERE LOWER(u.login)  LIKE LOWER(COALESCE(:login,  u.login))
             AND   LOWER(c.name)   LIKE LOWER(COALESCE(:name,   c.name))
@@ -26,8 +26,7 @@ public class CustomCustomerRepositoryImpl implements CustomCustomerRepository {
             AND   (:active IS NULL OR c.active = :active)
         """;
 
-    TypedQuery<CustomerDataMapper> query =
-        entityManager.createQuery(jpql, CustomerDataMapper.class);
+    TypedQuery<CustomerJpaEntity> query = entityManager.createQuery(jpql, CustomerJpaEntity.class);
 
     query.setParameter("login", login == null || login.isBlank() ? null : "%" + login + "%");
     query.setParameter("name", name == null || name.isBlank() ? null : "%" + name + "%");

@@ -1,4 +1,4 @@
-package com.ndlcommerce.adapters.persistence.customer;
+package com.ndlcommerce.adapters.out.persistence.jpa.customer;
 
 import com.ndlcommerce.adapters.persistence.user.UserDataMapper;
 import jakarta.persistence.*;
@@ -16,7 +16,7 @@ import org.hibernate.annotations.UpdateTimestamp;
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
 @Entity
 @Table(name = "customer", schema = "ecommerce")
-public class CustomerDataMapper {
+public class CustomerJpaEntity {
 
   @Id
   @GeneratedValue(strategy = GenerationType.UUID)
@@ -53,7 +53,7 @@ public class CustomerDataMapper {
   @Column(name = "updated_at")
   private LocalDateTime updatedAt;
 
-  public CustomerDataMapper(
+  public CustomerJpaEntity(
       UserDataMapper user, String name, String contact, String address, UUID createdBy) {
     this.user = user;
     this.name = name;
@@ -62,7 +62,7 @@ public class CustomerDataMapper {
     this.createdBy = createdBy;
   }
 
-  public CustomerDataMapper(UserDataMapper user, String name, String contact, String address) {
+  public CustomerJpaEntity(UserDataMapper user, String name, String contact, String address) {
     this.user = user;
     this.name = name;
     this.contact = contact;
