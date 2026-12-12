@@ -6,10 +6,11 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.ndlcommerce.adapters.in.web.CategoryController;
 import com.ndlcommerce.adapters.persistence.user.JpaUserRepository;
+import com.ndlcommerce.application.port.in.CategoryInputBoundary;
 import com.ndlcommerce.config.SecurityConfiguration;
 import com.ndlcommerce.config.TokenService;
-import com.ndlcommerce.useCase.interfaces.category.CategoryInputBoundary;
 import java.util.UUID;
 import java.util.stream.Stream;
 import org.junit.jupiter.params.ParameterizedTest;

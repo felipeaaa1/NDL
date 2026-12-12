@@ -751,12 +751,11 @@ verde; diff do store só com linhas **removidas**.
 
 ## [TRILHA-1] T1-14 — Migrar Category
 
-**Necessidade/contexto:** `CategoryRegisterDsGateway` retorna
-`CategoryDataMapper` (**@Entity**) e o interactor importa
-`adapters.persistence.category.CategoryDataMapper`: violação real, e não há
-teste de Category.
+**Necessidade/contexto:** antes da migração, o gateway já retornava
+`CategoryResponseDTO`, mas compartilhava com o presenter o DTO alterado para
+exibição. A migração separa os dados da porta da resposta apresentada.
 
-**Objetivo:** mesmo caminho de Brand, **corrigindo o vazamento** com
+**Objetivo:** mesmo caminho de Brand, separando o retorno do gateway com
 `CategoryGatewayResponseDTO` (ou modelo de domínio).
 
 **O que você vai aprender:** vazamento de entidade JPA e como corrigi-lo;
@@ -764,18 +763,26 @@ testar antes de refatorar.
 
 **Tarefas:**
 - [x] Escrever testes de interactor e controller de Category (caracterização).
-- [ ] Criar o DTO/modelo de retorno da porta; remover `CategoryDataMapper` de
+- [x] Criar o DTO/modelo de retorno da porta sem expor entidade JPA em
       `application`.
-- [ ] Mover portas, service, DTOs, adapter, entity e controller (checklist de
+- [x] Mover portas, service, DTOs, adapter, entity e controller (checklist de
       T1-08..T1-12).
-- [ ] Tratar `parentId` e `PaginatedResult` na porta sem expor JPA.
+- [x] Tratar `parentId` e `PaginatedResult` na porta sem expor JPA.
 - [ ] Remover do store as violações de Category.
 
 **Testes de caracterização:** `CategoryRegisterInteractorTest`,
-`CategoryControllerHttpContractTest` e `CategoryControllerSecurityTest`.
-Execução das três classes com `spotless:check`: 42 testes aprovados.
+`CategoryControllerHttpContractTest`, `CategoryControllerSecurityTest` e
+`CategoryPersistenceAdapterTest`. `clean verify spotless:check`: 213 testes
+aprovados, incluindo arquitetura e contexto Spring.
 O contrato HTTP usa gateway simulado; o teste de segurança usa usuários
 simulados e a configuração Spring Security, sem validar JWT ou banco real.
+Os testes do adapter de Category usam repositório simulado.
+
+**Freeze pendente:** o store ainda registra o presenter de Category no ciclo
+global `adapters -> config -> adapters`, pois ele usa exceções em `config`.
+Os três ciclos legados foram preservados; suas descrições foram comparadas com
+o relatório atual, sem `refreeze=true`. Migrar exceções não faz parte desta
+issue, portanto o critério literal de store sem Category ainda não está pronto.
 
 **Dicas/perguntas:**
 - O `Presenter` de Category usa `LocalDateTime` formatado: formatar é

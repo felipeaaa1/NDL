@@ -1,9 +1,9 @@
-package com.ndlcommerce.adapters.persistence.category;
+package com.ndlcommerce.adapters.out.persistence.jpa.category;
 
 import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
 
-public interface JpaCategoryRepository extends JpaRepository<CategoryDataMapper, UUID> {
+public interface JpaCategoryRepository extends JpaRepository<CategoryJpaEntity, UUID> {
 
   boolean existsByNameAndActiveTrue(String name);
 

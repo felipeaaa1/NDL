@@ -4,14 +4,17 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
+import com.ndlcommerce.application.dto.category.CategoryDbRequestDTO;
+import com.ndlcommerce.application.dto.category.CategoryGatewayResponseDTO;
+import com.ndlcommerce.application.dto.category.CategoryRequestDTO;
+import com.ndlcommerce.application.dto.category.CategoryResponseDTO;
 import com.ndlcommerce.application.model.PaginatedResult;
+import com.ndlcommerce.application.port.out.CategoryPresenter;
+import com.ndlcommerce.application.port.out.CategoryRegisterDsGateway;
+import com.ndlcommerce.application.service.CategoryRegisterInteractor;
 import com.ndlcommerce.domain.factory.interfaces.CategoryFactory;
 import com.ndlcommerce.domain.model.implementation.CommonCategory;
-import com.ndlcommerce.useCase.interfaces.category.CategoryPresenter;
-import com.ndlcommerce.useCase.interfaces.category.CategoryRegisterDsGateway;
-import com.ndlcommerce.useCase.request.category.CategoryDbRequestDTO;
-import com.ndlcommerce.useCase.request.category.CategoryRequestDTO;
-import com.ndlcommerce.useCase.request.category.CategoryResponseDTO;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -33,8 +36,16 @@ class CategoryRegisterInteractorTest {
     interactor = new CategoryRegisterInteractor(gateway, presenter, factory);
   }
 
-  private CategoryResponseDTO response(UUID id, UUID parentId) {
-    return new CategoryResponseDTO(id, "Electronics", parentId, "2026-01-02T03:04:05");
+  private CategoryGatewayResponseDTO response(UUID id, UUID parentId) {
+    return new CategoryGatewayResponseDTO(
+        id, "Electronics", parentId, LocalDateTime.of(2026, 1, 2, 3, 4, 5));
+  }
+
+  private void assertMapped(CategoryResponseDTO actual, CategoryGatewayResponseDTO expected) {
+    assertThat(actual.getId()).isEqualTo(expected.id());
+    assertThat(actual.getName()).isEqualTo(expected.name());
+    assertThat(actual.getParentId()).isEqualTo(expected.parentId());
+    assertThat(actual.getCreatedAt()).isEqualTo(expected.createdAt().toString());
   }
 
   @Test
@@ -42,13 +53,15 @@ class CategoryRegisterInteractorTest {
     var saved = response(UUID.randomUUID(), null);
     when(factory.create("Electronics")).thenReturn(new CommonCategory("Electronics"));
     when(gateway.save(any())).thenReturn(saved);
-    when(presenter.prepareSuccessView(saved)).thenReturn(saved);
+    when(presenter.prepareSuccessView(any(CategoryResponseDTO.class)))
+        .thenAnswer(invocation -> invocation.getArgument(0));
 
-    assertThat(interactor.create(new CategoryRequestDTO("Electronics", null))).isSameAs(saved);
+    CategoryResponseDTO result = interactor.create(new CategoryRequestDTO("Electronics", null));
+    assertMapped(result, saved);
 
     verify(gateway).save(new CategoryDbRequestDTO("Electronics", null));
     verify(gateway, never()).existsById(any());
-    verify(presenter).prepareSuccessView(saved);
+    verify(presenter).prepareSuccessView(result);
     verify(presenter, never()).prepareFailView(any());
   }
 
@@ -59,13 +72,15 @@ class CategoryRegisterInteractorTest {
     when(factory.create("Electronics")).thenReturn(new CommonCategory("Electronics"));
     when(gateway.existsById(parentId)).thenReturn(true);
     when(gateway.save(any())).thenReturn(saved);
-    when(presenter.prepareSuccessView(saved)).thenReturn(saved);
+    when(presenter.prepareSuccessView(any(CategoryResponseDTO.class)))
+        .thenAnswer(invocation -> invocation.getArgument(0));
 
-    assertThat(interactor.create(new CategoryRequestDTO("Electronics", parentId))).isSameAs(saved);
+    CategoryResponseDTO result = interactor.create(new CategoryRequestDTO("Electronics", parentId));
+    assertMapped(result, saved);
 
     verify(gateway).existsById(parentId);
     verify(gateway).save(new CategoryDbRequestDTO("Electronics", parentId));
-    verify(presenter).prepareSuccessView(saved);
+    verify(presenter).prepareSuccessView(result);
   }
 
   @Test
@@ -119,30 +134,52 @@ class CategoryRegisterInteractorTest {
     UUID id = UUID.randomUUID();
     var found = response(id, null);
     when(gateway.getById(id)).thenReturn(Optional.of(found));
-    when(presenter.prepareSuccessView(found)).thenReturn(found);
+    when(presenter.prepareSuccessView(any(CategoryResponseDTO.class)))
+        .thenAnswer(invocation -> invocation.getArgument(0));
 
-    assertThat(interactor.getById(id)).isSameAs(found);
-    verify(presenter).prepareSuccessView(found);
+    CategoryResponseDTO result = interactor.getById(id);
+    assertMapped(result, found);
+    verify(presenter).prepareSuccessView(result);
   }
 
   @Test
   void givenFilterAndPage_whenList_thenForwardValuesAndPresentResult() {
     UUID parentId = UUID.randomUUID();
-    var page =
-        new PaginatedResult<>(
-            List.of(response(UUID.randomUUID(), parentId)), 2, 5, 12, 3, false, true);
+    var category = response(UUID.randomUUID(), parentId);
+    var page = new PaginatedResult<>(List.of(category), 2, 5, 12, 3, false, true);
     when(gateway.list(new CategoryDbRequestDTO("Elect", parentId), 2, 5)).thenReturn(page);
-    when(presenter.prepareListSuccessView(page)).thenReturn(page);
+    when(presenter.prepareListSuccessView(any()))
+        .thenAnswer(invocation -> invocation.getArgument(0));
 
-    assertThat(interactor.list(new CategoryRequestDTO("Elect", parentId), 2, 5)).isSameAs(page);
+    PaginatedResult<CategoryResponseDTO> result =
+        interactor.list(new CategoryRequestDTO("Elect", parentId), 2, 5);
+    assertThat(result.getContent()).hasSize(1);
+    assertMapped(result.getContent().getFirst(), category);
+    assertThat(result.getPage()).isEqualTo(2);
+    assertThat(result.getSize()).isEqualTo(5);
+    assertThat(result.getTotalElements()).isEqualTo(12);
+    assertThat(result.getTotalPages()).isEqualTo(3);
+    assertThat(result.isFirst()).isFalse();
+    assertThat(result.isLast()).isTrue();
     verify(gateway).list(new CategoryDbRequestDTO("Elect", parentId), 2, 5);
-    verify(presenter).prepareListSuccessView(page);
+    verify(presenter).prepareListSuccessView(result);
   }
 
   @Test
   void givenNullFilter_whenList_thenForwardNullFields() {
+    when(gateway.list(new CategoryDbRequestDTO(null, null), 0, 10))
+        .thenReturn(new PaginatedResult<>(List.of(), 0, 10, 0, 0, true, true));
     interactor.list(null, 0, 10);
     verify(gateway).list(new CategoryDbRequestDTO(null, null), 0, 10);
+  }
+
+  @Test
+  void givenNullPageFromGateway_whenList_thenPassNullToPresenter() {
+    when(gateway.list(new CategoryDbRequestDTO(null, null), 0, 10)).thenReturn(null);
+
+    interactor.list(null, 0, 10);
+
+    verify(presenter).prepareListSuccessView(null);
   }
 
   @Test
@@ -153,12 +190,26 @@ class CategoryRegisterInteractorTest {
     when(gateway.getById(id)).thenReturn(Optional.of(response(id, null)));
     when(factory.create("Electronics")).thenReturn(new CommonCategory("Electronics"));
     when(gateway.update(id, new CategoryDbRequestDTO("Electronics", parentId))).thenReturn(updated);
-    when(presenter.prepareSuccessView(updated)).thenReturn(updated);
+    when(presenter.prepareSuccessView(any(CategoryResponseDTO.class)))
+        .thenAnswer(invocation -> invocation.getArgument(0));
 
-    assertThat(interactor.updateCategory(id, new CategoryRequestDTO("Electronics", parentId)))
-        .isSameAs(updated);
+    CategoryResponseDTO result =
+        interactor.updateCategory(id, new CategoryRequestDTO("Electronics", parentId));
+    assertMapped(result, updated);
     verify(gateway).update(id, new CategoryDbRequestDTO("Electronics", parentId));
-    verify(presenter).prepareSuccessView(updated);
+    verify(presenter).prepareSuccessView(result);
+  }
+
+  @Test
+  void givenNullUpdateFromGateway_whenUpdate_thenPassNullToPresenter() {
+    UUID id = UUID.randomUUID();
+    when(gateway.getById(id)).thenReturn(Optional.of(response(id, null)));
+    when(factory.create("Electronics")).thenReturn(new CommonCategory("Electronics"));
+    when(gateway.update(id, new CategoryDbRequestDTO("Electronics", null))).thenReturn(null);
+
+    interactor.updateCategory(id, new CategoryRequestDTO("Electronics", null));
+
+    verify(presenter).prepareSuccessView(null);
   }
 
   @Test

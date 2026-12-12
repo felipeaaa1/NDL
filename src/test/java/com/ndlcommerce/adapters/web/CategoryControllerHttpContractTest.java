@@ -5,14 +5,16 @@ import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-import com.ndlcommerce.adapters.persistence.category.CategoryResponseFormatter;
+import com.ndlcommerce.adapters.in.web.CategoryController;
+import com.ndlcommerce.adapters.in.web.presenter.CategoryResponseFormatter;
+import com.ndlcommerce.application.dto.category.CategoryDbRequestDTO;
+import com.ndlcommerce.application.dto.category.CategoryGatewayResponseDTO;
 import com.ndlcommerce.application.model.PaginatedResult;
+import com.ndlcommerce.application.port.out.CategoryRegisterDsGateway;
+import com.ndlcommerce.application.service.CategoryRegisterInteractor;
 import com.ndlcommerce.config.exception.GlobalExceptionHandler;
 import com.ndlcommerce.domain.factory.implementation.CommonCategoryFactoryImp;
-import com.ndlcommerce.useCase.CategoryRegisterInteractor;
-import com.ndlcommerce.useCase.interfaces.category.CategoryRegisterDsGateway;
-import com.ndlcommerce.useCase.request.category.CategoryDbRequestDTO;
-import com.ndlcommerce.useCase.request.category.CategoryResponseDTO;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -42,8 +44,9 @@ class CategoryControllerHttpContractTest {
             .build();
   }
 
-  private CategoryResponseDTO category(UUID id, UUID parentId) {
-    return new CategoryResponseDTO(id, "Electronics", parentId, "2026-08-12T10:00:00");
+  private CategoryGatewayResponseDTO category(UUID id, UUID parentId) {
+    return new CategoryGatewayResponseDTO(
+        id, "Electronics", parentId, LocalDateTime.parse("2026-08-12T10:00:00"));
   }
 
   @Test
@@ -71,9 +74,42 @@ class CategoryControllerHttpContractTest {
     mockMvc
         .perform(
             post("/category").contentType(MediaType.APPLICATION_JSON).content("{\"name\":\"A\"}"))
-        .andExpect(status().isUnprocessableEntity())
-        .andExpect(jsonPath("$.status").value(422))
-        .andExpect(jsonPath("$.errors[0].field").value("name"));
+        .andExpect(status().isNotAcceptable())
+        .andExpect(jsonPath("$.status").value(406))
+        .andExpect(
+            jsonPath("$.message")
+                .value(
+                    "Nome da categoria não é válido, deve ter no mínimo 3 e no máximo 50 caracteres"));
+    verifyNoInteractions(gateway);
+  }
+
+  @Test
+  void givenNameWith49Characters_whenCreate_thenAcceptIt() throws Exception {
+    String name = "a".repeat(49);
+    UUID id = UUID.randomUUID();
+    when(gateway.save(any()))
+        .thenReturn(
+            new CategoryGatewayResponseDTO(id, name, null, LocalDateTime.of(2026, 8, 12, 10, 0)));
+
+    mockMvc
+        .perform(
+            post("/category")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"name\":\"" + name + "\"}"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.name").value(name));
+    verify(gateway).save(new CategoryDbRequestDTO(name, null));
+  }
+
+  @Test
+  void givenNameWith50Characters_whenCreate_thenRejectItInDomain() throws Exception {
+    mockMvc
+        .perform(
+            post("/category")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"name\":\"" + "a".repeat(50) + "\"}"))
+        .andExpect(status().isNotAcceptable())
+        .andExpect(jsonPath("$.status").value(406));
     verifyNoInteractions(gateway);
   }
 

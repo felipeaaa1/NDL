@@ -1,4 +1,4 @@
-package com.ndlcommerce.adapters.persistence.category;
+package com.ndlcommerce.adapters.out.persistence.jpa.category;
 
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
@@ -15,7 +15,7 @@ import org.hibernate.annotations.UpdateTimestamp;
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
 @Entity
 @Table(name = "category", schema = "ecommerce")
-public class CategoryDataMapper {
+public class CategoryJpaEntity {
 
   @Id
   @GeneratedValue(strategy = GenerationType.UUID)
@@ -45,14 +45,14 @@ public class CategoryDataMapper {
   @Column(name = "updated_at")
   private LocalDateTime updatedAt;
 
-  public CategoryDataMapper(String name, UUID parentId, UUID createdBy) {
+  public CategoryJpaEntity(String name, UUID parentId, UUID createdBy) {
     this.name = name;
     this.parentId = parentId;
     this.createdBy = createdBy;
     this.active = true;
   }
 
-  public CategoryDataMapper(String name, UUID parentId) {
+  public CategoryJpaEntity(String name, UUID parentId) {
     this.name = name;
     this.parentId = parentId;
     this.active = true;

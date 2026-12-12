@@ -1,7 +1,7 @@
-package com.ndlcommerce.useCase.interfaces.category;
+package com.ndlcommerce.application.port.out;
 
+import com.ndlcommerce.application.dto.category.CategoryResponseDTO;
 import com.ndlcommerce.application.model.PaginatedResult;
-import com.ndlcommerce.useCase.request.category.CategoryResponseDTO;
 
 public interface CategoryPresenter {
   public CategoryResponseDTO prepareFailView(String nameNotValid);

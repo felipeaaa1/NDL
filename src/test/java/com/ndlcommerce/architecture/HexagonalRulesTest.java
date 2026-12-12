@@ -160,8 +160,6 @@ public class HexagonalRulesTest {
           .and()
           .doNotHaveFullyQualifiedName("com.ndlcommerce.adapters.web.AuthenticationController")
           .and()
-          .doNotHaveFullyQualifiedName("com.ndlcommerce.adapters.web.CategoryController")
-          .and()
           .doNotHaveFullyQualifiedName("com.ndlcommerce.adapters.web.CustomerController")
           .and()
           .doNotHaveFullyQualifiedName("com.ndlcommerce.adapters.web.ProductController")

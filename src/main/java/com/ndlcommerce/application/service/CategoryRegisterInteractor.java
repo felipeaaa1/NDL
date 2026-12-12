@@ -1,14 +1,15 @@
-package com.ndlcommerce.useCase;
+package com.ndlcommerce.application.service;
 
+import com.ndlcommerce.application.dto.category.CategoryDbRequestDTO;
+import com.ndlcommerce.application.dto.category.CategoryGatewayResponseDTO;
+import com.ndlcommerce.application.dto.category.CategoryRequestDTO;
+import com.ndlcommerce.application.dto.category.CategoryResponseDTO;
 import com.ndlcommerce.application.model.PaginatedResult;
+import com.ndlcommerce.application.port.in.CategoryInputBoundary;
+import com.ndlcommerce.application.port.out.CategoryPresenter;
+import com.ndlcommerce.application.port.out.CategoryRegisterDsGateway;
 import com.ndlcommerce.domain.factory.interfaces.CategoryFactory;
 import com.ndlcommerce.domain.model.interfaces.Category;
-import com.ndlcommerce.useCase.interfaces.category.CategoryInputBoundary;
-import com.ndlcommerce.useCase.interfaces.category.CategoryPresenter;
-import com.ndlcommerce.useCase.interfaces.category.CategoryRegisterDsGateway;
-import com.ndlcommerce.useCase.request.category.CategoryDbRequestDTO;
-import com.ndlcommerce.useCase.request.category.CategoryRequestDTO;
-import com.ndlcommerce.useCase.request.category.CategoryResponseDTO;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -47,9 +48,9 @@ public class CategoryRegisterInteractor implements CategoryInputBoundary {
 
     CategoryDbRequestDTO dbRequest =
         new CategoryDbRequestDTO(category.getName(), requestDTO.getParentId());
-    CategoryResponseDTO response = categoryDsGateway.save(dbRequest);
-
-    return categoryPresenter.prepareSuccessView(response);
+    CategoryGatewayResponseDTO categoryGatewayResponseDTO = categoryDsGateway.save(dbRequest);
+    CategoryResponseDTO categoryResponseDTO = mapToCategoryResponseDTO(categoryGatewayResponseDTO);
+    return categoryPresenter.prepareSuccessView(categoryResponseDTO);
   }
 
   @Override
@@ -58,25 +59,30 @@ public class CategoryRegisterInteractor implements CategoryInputBoundary {
         new CategoryDbRequestDTO(
             filter != null ? filter.getName() : null, filter != null ? filter.getParentId() : null);
 
-    PaginatedResult<CategoryResponseDTO> paginatedResultCategoryResponseDTO =
+    PaginatedResult<CategoryGatewayResponseDTO> paginatedResultCategoryResponseDTO =
         categoryDsGateway.list(request, page, size);
 
-    return categoryPresenter.prepareListSuccessView(paginatedResultCategoryResponseDTO);
+    if (paginatedResultCategoryResponseDTO == null) {
+      return categoryPresenter.prepareListSuccessView(null);
+    }
+    return categoryPresenter.prepareListSuccessView(
+        paginatedResultCategoryResponseDTO.map(this::mapToCategoryResponseDTO));
   }
 
   @Override
   public CategoryResponseDTO getById(UUID uuid) {
 
-    Optional<CategoryResponseDTO> optionalCategoryData = categoryDsGateway.getById(uuid);
+    Optional<CategoryGatewayResponseDTO> optionalCategoryData = categoryDsGateway.getById(uuid);
     if (optionalCategoryData.isEmpty()) {
       return categoryPresenter.prepareFailView("NotFound");
     }
-    return categoryPresenter.prepareSuccessView(optionalCategoryData.get());
+    return categoryPresenter.prepareSuccessView(
+        mapToCategoryResponseDTO(optionalCategoryData.get()));
   }
 
   @Override
   public CategoryResponseDTO updateCategory(UUID categoryId, CategoryRequestDTO requestDTO) {
-    Optional<CategoryResponseDTO> opt = categoryDsGateway.getById(categoryId);
+    Optional<CategoryGatewayResponseDTO> opt = categoryDsGateway.getById(categoryId);
 
     if (opt.isEmpty()) {
       return categoryPresenter.prepareFailView("NotFound");
@@ -94,14 +100,14 @@ public class CategoryRegisterInteractor implements CategoryInputBoundary {
 
     CategoryDbRequestDTO categoryDbRequestDTO =
         new CategoryDbRequestDTO(category.getName(), requestDTO.getParentId());
-    CategoryResponseDTO updated = categoryDsGateway.update(categoryId, categoryDbRequestDTO);
+    CategoryGatewayResponseDTO updated = categoryDsGateway.update(categoryId, categoryDbRequestDTO);
 
-    return categoryPresenter.prepareSuccessView(updated);
+    return categoryPresenter.prepareSuccessView(mapToCategoryResponseDTO(updated));
   }
 
   @Override
   public Object deleteCategory(UUID categoryId) {
-    Optional<CategoryResponseDTO> opt = categoryDsGateway.getById(categoryId);
+    Optional<CategoryGatewayResponseDTO> opt = categoryDsGateway.getById(categoryId);
 
     if (opt.isEmpty()) {
       return categoryPresenter.prepareFailView("NotFound");
@@ -110,5 +116,17 @@ public class CategoryRegisterInteractor implements CategoryInputBoundary {
     categoryDsGateway.delete(categoryId);
 
     return categoryPresenter.prepareSuccessView(null);
+  }
+
+  private CategoryResponseDTO mapToCategoryResponseDTO(
+      CategoryGatewayResponseDTO categoryGatewayResponseDTO) {
+    if (categoryGatewayResponseDTO != null) {
+      return new CategoryResponseDTO(
+          categoryGatewayResponseDTO.id(),
+          categoryGatewayResponseDTO.name(),
+          categoryGatewayResponseDTO.parentId(),
+          categoryGatewayResponseDTO.createdAt().toString());
+    }
+    return null;
   }
 }
