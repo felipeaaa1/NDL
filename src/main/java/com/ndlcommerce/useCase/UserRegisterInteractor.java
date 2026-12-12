@@ -100,7 +100,7 @@ public class UserRegisterInteractor implements UserInputBoundary {
   @Override
   public UserResponseDTO getById(UUID userId) {
 
-    Optional<UserDataMapper> opt = userDsGateway.getById(userId);
+    Optional<UserDataMapper> opt = userDsGateway.findDataMapperById(userId);
 
     if (opt.isEmpty()) {
       return userPresenter.prepareFailView("NotFound");
@@ -118,7 +118,7 @@ public class UserRegisterInteractor implements UserInputBoundary {
 
   @Override
   public UserResponseDTO updateUser(UUID userId, UpdateUserDTO requestModel) {
-    Optional<UserDataMapper> opt = userDsGateway.getById(userId);
+    Optional<UserDataMapper> opt = userDsGateway.findDataMapperById(userId);
 
     if (opt.isEmpty()) {
       return userPresenter.prepareFailView("NotFound");
@@ -161,7 +161,7 @@ public class UserRegisterInteractor implements UserInputBoundary {
   public UserResponseDTO deleteUser(UUID uuid) {
 
     //    TODO: validar deletar user colocando acrtive como false;
-    Optional<UserDataMapper> opt = userDsGateway.getById(uuid);
+    Optional<UserDataMapper> opt = userDsGateway.findDataMapperById(uuid);
 
     if (opt.isEmpty()) {
       return userPresenter.prepareFailView("NotFound");
@@ -177,7 +177,7 @@ public class UserRegisterInteractor implements UserInputBoundary {
 
   @Override
   public UserResponseDTO sendValidationToken(UUID userId) throws IOException {
-    Optional<UserDataMapper> opt = userDsGateway.getById(userId);
+    Optional<UserDataMapper> opt = userDsGateway.findDataMapperById(userId);
     if (opt.isEmpty()) {
       return userPresenter.prepareFailView("NotFound");
     }
@@ -205,7 +205,7 @@ public class UserRegisterInteractor implements UserInputBoundary {
     }
 
     Optional<UserDataMapper> tokensUser =
-        userDsGateway.getById(emailValidationDataMapper.getUser().getId());
+        userDsGateway.findDataMapperById(emailValidationDataMapper.getUser().getId());
     if (tokensUser.isEmpty()) {
       return userPresenter.prepareFailView("UserRemoved");
     }

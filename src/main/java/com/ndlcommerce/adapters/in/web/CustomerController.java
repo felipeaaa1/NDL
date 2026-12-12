@@ -1,9 +1,10 @@
-package com.ndlcommerce.adapters.web;
+package com.ndlcommerce.adapters.in.web;
 
-import com.ndlcommerce.useCase.interfaces.customer.CustomerInputBoundary;
-import com.ndlcommerce.useCase.request.customer.CustomerFilterDTO;
-import com.ndlcommerce.useCase.request.customer.CustomerRequestDTO;
-import com.ndlcommerce.useCase.request.customer.CustomerResponseDTO;
+import com.ndlcommerce.adapters.in.web.dto.CustomerWebRequestDTO;
+import com.ndlcommerce.application.dto.customer.CustomerFilterDTO;
+import com.ndlcommerce.application.dto.customer.CustomerRequestDTO;
+import com.ndlcommerce.application.dto.customer.CustomerResponseDTO;
+import com.ndlcommerce.application.port.in.CustomerInputBoundary;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.util.UUID;
@@ -44,17 +45,18 @@ public class CustomerController {
   @PostMapping
   @PreAuthorize("hasAnyRole('ADMIN')")
   @ResponseStatus(HttpStatus.CREATED)
-  public ResponseEntity<?> create(@Valid @RequestBody CustomerRequestDTO requestModel) {
-    var userCreated = customerInput.create(requestModel);
+  public ResponseEntity<?> create(@Valid @RequestBody CustomerWebRequestDTO requestModel) {
+    var userCreated = customerInput.create(toApplicationRequest(requestModel));
     return ResponseEntity.ok().body(userCreated);
   }
 
   @PutMapping("{id}")
   @PreAuthorize("hasAnyRole('ADMIN')")
   public ResponseEntity<?> updateCustomer(
-      @PathVariable("id") String id, @RequestBody CustomerRequestDTO requestModel) {
+      @PathVariable("id") String id, @RequestBody CustomerWebRequestDTO requestModel) {
 
-    var response = customerInput.updateCustomer(UUID.fromString(id), requestModel);
+    var response =
+        customerInput.updateCustomer(UUID.fromString(id), toApplicationRequest(requestModel));
 
     return ResponseEntity.ok().body(response);
   }
@@ -65,5 +67,10 @@ public class CustomerController {
   public ResponseEntity<?> deleteCustomer(@PathVariable("id") String id) {
     CustomerResponseDTO responseDTO = customerInput.deleteCustomer(UUID.fromString(id));
     return ResponseEntity.ok().body(responseDTO);
+  }
+
+  private CustomerRequestDTO toApplicationRequest(CustomerWebRequestDTO request) {
+    return new CustomerRequestDTO(
+        request.userID(), request.name(), request.contact(), request.address());
   }
 }

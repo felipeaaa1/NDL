@@ -1,8 +1,8 @@
-package com.ndlcommerce.useCase.interfaces.customer;
+package com.ndlcommerce.application.port.in;
 
-import com.ndlcommerce.useCase.request.customer.CustomerFilterDTO;
-import com.ndlcommerce.useCase.request.customer.CustomerRequestDTO;
-import com.ndlcommerce.useCase.request.customer.CustomerResponseDTO;
+import com.ndlcommerce.application.dto.customer.CustomerFilterDTO;
+import com.ndlcommerce.application.dto.customer.CustomerRequestDTO;
+import com.ndlcommerce.application.dto.customer.CustomerResponseDTO;
 import java.util.List;
 import java.util.UUID;
 

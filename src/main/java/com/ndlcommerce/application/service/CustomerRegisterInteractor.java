@@ -1,17 +1,17 @@
-package com.ndlcommerce.useCase;
+package com.ndlcommerce.application.service;
 
-import com.ndlcommerce.adapters.persistence.customer.CustomerDataMapper;
-import com.ndlcommerce.adapters.persistence.user.UserDataMapper;
+import com.ndlcommerce.application.dto.customer.CustomerDbRequestDTO;
+import com.ndlcommerce.application.dto.customer.CustomerFilterDTO;
+import com.ndlcommerce.application.dto.customer.CustomerGatewayResponseDTO;
+import com.ndlcommerce.application.dto.customer.CustomerRequestDTO;
+import com.ndlcommerce.application.dto.customer.CustomerResponseDTO;
+import com.ndlcommerce.application.dto.user.UserGatewayResponseDTO;
+import com.ndlcommerce.application.port.in.CustomerInputBoundary;
+import com.ndlcommerce.application.port.out.CustomerPresenter;
+import com.ndlcommerce.application.port.out.CustomerRegisterDsGateway;
+import com.ndlcommerce.application.port.out.UserLookupPort;
 import com.ndlcommerce.domain.factory.interfaces.CustomerFactory;
 import com.ndlcommerce.domain.model.interfaces.Customer;
-import com.ndlcommerce.useCase.interfaces.customer.CustomerInputBoundary;
-import com.ndlcommerce.useCase.interfaces.customer.CustomerPresenter;
-import com.ndlcommerce.useCase.interfaces.customer.CustomerRegisterDsGateway;
-import com.ndlcommerce.useCase.interfaces.user.UserRegisterDsGateway;
-import com.ndlcommerce.useCase.request.customer.CustomerDbRequestDTO;
-import com.ndlcommerce.useCase.request.customer.CustomerFilterDTO;
-import com.ndlcommerce.useCase.request.customer.CustomerRequestDTO;
-import com.ndlcommerce.useCase.request.customer.CustomerResponseDTO;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -21,13 +21,13 @@ public class CustomerRegisterInteractor implements CustomerInputBoundary {
   final CustomerRegisterDsGateway customerRegisterDsGateway;
   final CustomerPresenter customerPresenter;
   final CustomerFactory customerFactory;
-  final UserRegisterDsGateway userDsGateway;
+  final UserLookupPort userDsGateway;
 
   public CustomerRegisterInteractor(
       CustomerRegisterDsGateway customerRegisterDsGateway,
       CustomerPresenter customerPresenter,
       CustomerFactory customerFactory,
-      UserRegisterDsGateway userDsGateway) {
+      UserLookupPort userDsGateway) {
     this.customerRegisterDsGateway = customerRegisterDsGateway;
     this.customerPresenter = customerPresenter;
     this.customerFactory = customerFactory;
@@ -36,10 +36,9 @@ public class CustomerRegisterInteractor implements CustomerInputBoundary {
 
   @Override
   public CustomerResponseDTO create(CustomerRequestDTO requestModel) {
-    Optional<UserDataMapper> userDataMapperOptional =
-        userDsGateway.getById(requestModel.getUserID());
+    Optional<UserGatewayResponseDTO> userOptional = userDsGateway.getById(requestModel.getUserID());
 
-    if (userDataMapperOptional.isEmpty() || !userDataMapperOptional.get().isEnabled()) {
+    if (userOptional.isEmpty() || !userOptional.get().enabled()) {
       return customerPresenter.prepareFailView("UserNotExistsOrInactive");
     }
     if (customerRegisterDsGateway.existsByName(requestModel.getName())) {
@@ -65,17 +64,9 @@ public class CustomerRegisterInteractor implements CustomerInputBoundary {
             true,
             customer.getUserId());
 
-    CustomerDataMapper saved = customerRegisterDsGateway.save(dbRequestDTO);
+    CustomerGatewayResponseDTO saved = customerRegisterDsGateway.save(dbRequestDTO);
 
-    CustomerResponseDTO responseDTO =
-        new CustomerResponseDTO(
-            saved.getId(),
-            saved.getUser().getLogin(),
-            saved.getName(),
-            saved.getContact(),
-            saved.getCreatedAt().toString());
-
-    return customerPresenter.prepareSuccessView(responseDTO);
+    return customerPresenter.prepareSuccessView(toResponse(saved));
   }
 
   @Override
@@ -90,51 +81,32 @@ public class CustomerRegisterInteractor implements CustomerInputBoundary {
             filter != null && filter.getActive() != null ? filter.getActive() : true,
             filter != null ? filter.getUserLogin() : null);
 
-    List<CustomerDataMapper> list = customerRegisterDsGateway.list(dbFilter, page, size);
+    List<CustomerGatewayResponseDTO> list = customerRegisterDsGateway.list(dbFilter, page, size);
 
-    List<CustomerResponseDTO> responseList =
-        list.stream()
-            .map(
-                customer ->
-                    new CustomerResponseDTO(
-                        customer.getId(),
-                        customer.getUser().getLogin(),
-                        customer.getName(),
-                        customer.getContact(),
-                        customer.getCreatedAt().toString()))
-            .toList();
+    List<CustomerResponseDTO> responseList = list.stream().map(this::toResponse).toList();
 
     return customerPresenter.prepareListSuccessView(responseList);
   }
 
   @Override
   public CustomerResponseDTO getById(UUID customerId) {
-    Optional<CustomerDataMapper> optional = customerRegisterDsGateway.findById(customerId);
+    Optional<CustomerGatewayResponseDTO> optional = customerRegisterDsGateway.findById(customerId);
     if (optional.isEmpty()) {
       return customerPresenter.prepareFailView("NotFound");
     }
-    CustomerDataMapper customerDataMapper = optional.get();
-    CustomerResponseDTO responseDTO =
-        new CustomerResponseDTO(
-            customerDataMapper.getId(),
-            customerDataMapper.getUser().getLogin(),
-            customerDataMapper.getName(),
-            customerDataMapper.getContact(),
-            customerDataMapper.getCreatedAt().toString());
 
-    return customerPresenter.prepareSuccessView(responseDTO);
+    return customerPresenter.prepareSuccessView(toResponse(optional.get()));
   }
 
   @Override
   public CustomerResponseDTO updateCustomer(UUID customerId, CustomerRequestDTO requestModel) {
-    Optional<CustomerDataMapper> customerDataMapperOptional =
-        customerRegisterDsGateway.findById(customerId);
-    if (customerDataMapperOptional.isEmpty()) {
+    Optional<CustomerGatewayResponseDTO> existing = customerRegisterDsGateway.findById(customerId);
+    if (existing.isEmpty()) {
       return customerPresenter.prepareFailView("NotFound");
     }
 
     if (customerRegisterDsGateway.existsByNameAndNotID(
-        customerDataMapperOptional.get().getId(), requestModel.getName())) {
+        existing.get().id(), requestModel.getName())) {
       return customerPresenter.prepareFailView("existsByName");
     }
 
@@ -157,30 +129,30 @@ public class CustomerRegisterInteractor implements CustomerInputBoundary {
             true,
             customer.getUserId());
 
-    CustomerDataMapper updated =
-        customerRegisterDsGateway.update(customerDataMapperOptional.get().getId(), dbRequestDTO);
+    CustomerGatewayResponseDTO updated =
+        customerRegisterDsGateway.update(existing.get().id(), dbRequestDTO);
 
-    CustomerResponseDTO responseDTO =
-        new CustomerResponseDTO(
-            updated.getId(),
-            updated.getUser().getLogin(),
-            updated.getName(),
-            updated.getContact(),
-            updated.getCreatedAt().toString());
-
-    return customerPresenter.prepareSuccessView(responseDTO);
+    return customerPresenter.prepareSuccessView(toResponse(updated));
   }
 
   @Override
   public CustomerResponseDTO deleteCustomer(UUID uuid) {
-    Optional<CustomerDataMapper> customerDataMapperOptional =
-        customerRegisterDsGateway.findById(uuid);
-    if (customerDataMapperOptional.isEmpty()) {
+    Optional<CustomerGatewayResponseDTO> existing = customerRegisterDsGateway.findById(uuid);
+    if (existing.isEmpty()) {
       return customerPresenter.prepareFailView("NotFound");
     }
 
-    customerRegisterDsGateway.delete(customerDataMapperOptional.get().getId());
+    customerRegisterDsGateway.delete(existing.get().id());
 
     return customerPresenter.prepareSuccessView(null);
+  }
+
+  private CustomerResponseDTO toResponse(CustomerGatewayResponseDTO customer) {
+    return new CustomerResponseDTO(
+        customer.id(),
+        customer.userLogin(),
+        customer.name(),
+        customer.contact(),
+        customer.createdAt().toString());
   }
 }
