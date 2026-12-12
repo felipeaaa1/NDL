@@ -2,8 +2,8 @@ package com.ndlcommerce;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.ndlcommerce.application.dto.category.CategoryDbRequestDTO;
 import com.ndlcommerce.application.service.BrandRegisterInteractor;
-import com.ndlcommerce.useCase.request.category.CategoryDbRequestDTO;
 import java.io.IOException;
 import org.junit.jupiter.api.Test;
 import org.springframework.core.type.classreading.SimpleMetadataReaderFactory;

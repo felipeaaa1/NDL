@@ -1,16 +1,18 @@
-package com.ndlcommerce.adapters.persistence.category;
+package com.ndlcommerce.adapters.in.web.presenter;
 
+import com.ndlcommerce.application.dto.category.CategoryResponseDTO;
 import com.ndlcommerce.application.model.PaginatedResult;
+import com.ndlcommerce.application.port.out.CategoryPresenter;
 import com.ndlcommerce.config.exception.BusinessException;
 import com.ndlcommerce.config.exception.EntityAlreadyExistsException;
-import com.ndlcommerce.useCase.interfaces.category.CategoryPresenter;
-import com.ndlcommerce.useCase.request.category.CategoryResponseDTO;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
+import org.springframework.stereotype.Component;
 
+@Component
 public class CategoryResponseFormatter implements CategoryPresenter {
 
   private static final Map<String, RuntimeException> ERRORS =

@@ -16,7 +16,7 @@ O repositório se diz Clean Architecture (`entity`, `useCase`, `adapters`,
   mora em `adapters.persistence.*`, e lança exceções de `config.exception`.
 - `useCase.request.*` DTOs importam `jakarta`/`config` (validação, exceções).
 - `config` mistura beans de segurança, e-mail e exceções; `SecurityFilter`
-  depende de `adapters.persistence.user` e é injetado em `BrandPersistenceAdapter`/`JpaCategory`
+  depende de `adapters.persistence.user` e é injetado em `BrandPersistenceAdapter`/`CategoryPersistenceAdapter`
   para obter o usuário logado (auditoria).
 - Beans são registrados por um scanner manual em `NdlCommerceApplication`
   (`genericApplicationContext`), não só por `@Component`.

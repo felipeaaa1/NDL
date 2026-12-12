@@ -11,7 +11,7 @@ nem valida a implementação ou conclui a T1-02.
 O NDL-Commerce usa uma organização inspirada em Clean Architecture, com
 `entity`, `useCase`, `adapters` e `config`. A regra de dependências também
 aponta para dentro, mas há violações: por exemplo, o gateway de Category em
-`useCase` expõe `CategoryDataMapper`, uma entidade JPA de `adapters`.
+`useCase` expõe `CategoryJpaEntity`, uma entidade JPA de `adapters`.
 
 Esse acoplamento faz a aplicação conhecer um detalhe de persistência e dificulta
 a troca ou a inclusão de outro adapter. A trilha

@@ -1,11 +1,11 @@
 package com.ndlcommerce.useCase;
 
 import com.ndlcommerce.application.port.out.BrandRepositoryPort;
+import com.ndlcommerce.application.port.out.CategoryRegisterDsGateway;
 import com.ndlcommerce.domain.factory.interfaces.ProductFactory;
 import com.ndlcommerce.domain.factory.interfaces.ProductSkuFactory;
 import com.ndlcommerce.domain.model.interfaces.Product;
 import com.ndlcommerce.domain.model.interfaces.ProductSku;
-import com.ndlcommerce.useCase.interfaces.category.CategoryRegisterDsGateway;
 import com.ndlcommerce.useCase.interfaces.product.ProductInputBoundary;
 import com.ndlcommerce.useCase.interfaces.product.ProductPresenter;
 import com.ndlcommerce.useCase.interfaces.product.ProductRegisterDsGateway;

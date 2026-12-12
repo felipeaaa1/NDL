@@ -1,4 +1,4 @@
-package com.ndlcommerce.useCase.request.category;
+package com.ndlcommerce.application.dto.category;
 
 import java.util.UUID;
 import lombok.Getter;

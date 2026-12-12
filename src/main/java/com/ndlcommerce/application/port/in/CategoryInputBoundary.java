@@ -1,8 +1,8 @@
-package com.ndlcommerce.useCase.interfaces.category;
+package com.ndlcommerce.application.port.in;
 
+import com.ndlcommerce.application.dto.category.CategoryRequestDTO;
+import com.ndlcommerce.application.dto.category.CategoryResponseDTO;
 import com.ndlcommerce.application.model.PaginatedResult;
-import com.ndlcommerce.useCase.request.category.CategoryRequestDTO;
-import com.ndlcommerce.useCase.request.category.CategoryResponseDTO;
 import java.util.UUID;
 
 public interface CategoryInputBoundary {

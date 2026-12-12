@@ -1,4 +1,3 @@
-Field <com.ndlcommerce.useCase.request.category.CategoryRequestDTO.name> is annotated with <jakarta.validation.constraints.Size> in (CategoryRequestDTO.java:0)
 Field <com.ndlcommerce.useCase.request.customer.CustomerRequestDTO.address> is annotated with <jakarta.validation.constraints.NotNull> in (CustomerRequestDTO.java:0)
 Field <com.ndlcommerce.useCase.request.customer.CustomerRequestDTO.contact> is annotated with <jakarta.validation.constraints.NotNull> in (CustomerRequestDTO.java:0)
 Field <com.ndlcommerce.useCase.request.customer.CustomerRequestDTO.name> is annotated with <jakarta.validation.constraints.NotNull> in (CustomerRequestDTO.java:0)

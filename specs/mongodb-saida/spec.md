@@ -16,7 +16,7 @@ Estado atual relevante (código como fonte da verdade):
   os move para `application.port.out`. Brand já retorna DTO; Category/Customer/
   User ainda vazam entidade JPA até serem migrados.
 - Beans são registrados por scanner manual em `NdlCommerceApplication`.
-- `BrandPersistenceAdapter`/`JpaCategory` obtêm o usuário logado via `SecurityFilter`
+- `BrandPersistenceAdapter`/`CategoryPersistenceAdapter` obtêm o usuário logado via `SecurityFilter`
   (resolvido em T1-10 com `CurrentUserProvider`).
 - IDs são `UUID` (`@GeneratedValue(strategy = UUID)`); listagem com
   cursor/keyset (issue #7) e filtros; índice de SKU no PR #22.
