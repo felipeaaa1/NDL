@@ -763,13 +763,19 @@ teste de Category.
 testar antes de refatorar.
 
 **Tarefas:**
-- [ ] Escrever testes de interactor e controller de Category (caracterização).
+- [x] Escrever testes de interactor e controller de Category (caracterização).
 - [ ] Criar o DTO/modelo de retorno da porta; remover `CategoryDataMapper` de
       `application`.
 - [ ] Mover portas, service, DTOs, adapter, entity e controller (checklist de
       T1-08..T1-12).
 - [ ] Tratar `parentId` e `PaginatedResult` na porta sem expor JPA.
 - [ ] Remover do store as violações de Category.
+
+**Testes de caracterização:** `CategoryRegisterInteractorTest`,
+`CategoryControllerHttpContractTest` e `CategoryControllerSecurityTest`.
+Execução das três classes com `spotless:check`: 42 testes aprovados.
+O contrato HTTP usa gateway simulado; o teste de segurança usa usuários
+simulados e a configuração Spring Security, sem validar JWT ou banco real.
 
 **Dicas/perguntas:**
 - O `Presenter` de Category usa `LocalDateTime` formatado: formatar é
