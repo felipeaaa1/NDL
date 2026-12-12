@@ -1,4 +1,4 @@
-package com.ndlcommerce.useCase.request.customer;
+package com.ndlcommerce.application.dto.customer;
 
 import java.util.UUID;
 

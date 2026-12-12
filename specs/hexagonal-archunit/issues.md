@@ -812,11 +812,15 @@ issue, portanto o critério literal de store sem Category ainda não está pront
 DTO de entrada x command.
 
 **Tarefas:**
-- [ ] Caracterizar com testes (`CustomerRegisterInteractorTest` existe).
-- [ ] Portas in/out, service, DTOs, controller, presenter.
-- [ ] Mover `CustomCustomerRepository(Impl)`/`JpaCustomer*` para
+- [x] Caracterizar com testes (`CustomerRegisterInteractorTest` existe).
+- [x] Portas in/out, service, DTOs, controller, presenter.
+- [x] Mover `CustomCustomerRepository(Impl)`/`JpaCustomer*` para
       `adapters.out.persistence.jpa.customer`.
-- [ ] Atualizar store.
+- [x] Atualizar store.
+
+> Nota: `CustomerJpaEntity` ainda referencia `UserDataMapper` (adapter→adapter) e
+> `UserRegisterDsGateway.findDataMapperById` segue transitório até a T1-17.
+> `UserLookupPort` (application.port.out) evita application→useCase.
 
 **Dicas/perguntas:**
 - Customer usa `UserDataMapper`? Que agregado o possui? Referencie por id,

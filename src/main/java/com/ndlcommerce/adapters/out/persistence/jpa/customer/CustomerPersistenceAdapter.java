@@ -1,34 +1,29 @@
-package com.ndlcommerce.adapters.persistence.customer;
+package com.ndlcommerce.adapters.out.persistence.jpa.customer;
 
 import com.ndlcommerce.adapters.persistence.user.JpaUserRepository;
 import com.ndlcommerce.adapters.persistence.user.UserDataMapper;
-import com.ndlcommerce.config.SecurityFilter;
+import com.ndlcommerce.application.dto.customer.CustomerDbRequestDTO;
+import com.ndlcommerce.application.dto.customer.CustomerGatewayResponseDTO;
+import com.ndlcommerce.application.port.out.CurrentUserProvider;
+import com.ndlcommerce.application.port.out.CustomerRegisterDsGateway;
 import com.ndlcommerce.config.exception.BusinessException;
-import com.ndlcommerce.useCase.interfaces.customer.CustomerRegisterDsGateway;
-import com.ndlcommerce.useCase.interfaces.user.UserRegisterDsGateway;
-import com.ndlcommerce.useCase.request.customer.CustomerDbRequestDTO;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
-import org.springframework.stereotype.Component;
 
-@Component
-public class JpaCustomer implements CustomerRegisterDsGateway {
+public class CustomerPersistenceAdapter implements CustomerRegisterDsGateway {
 
   private final JpaCustomerRepository repository;
   private final JpaUserRepository userRepository;
-  private final SecurityFilter securityFilter;
-  private final UserRegisterDsGateway userDsGateway;
+  private final CurrentUserProvider currentUserProvider;
 
-  public JpaCustomer(
+  public CustomerPersistenceAdapter(
       JpaCustomerRepository repository,
       JpaUserRepository userRepository,
-      SecurityFilter securityFilter,
-      UserRegisterDsGateway userDsGateway) {
+      CurrentUserProvider currentUserProvider) {
     this.repository = repository;
     this.userRepository = userRepository;
-    this.securityFilter = securityFilter;
-    this.userDsGateway = userDsGateway;
+    this.currentUserProvider = currentUserProvider;
   }
 
   @Override
@@ -37,25 +32,24 @@ public class JpaCustomer implements CustomerRegisterDsGateway {
   }
 
   @Override
-  public boolean existsByUser(UUID userId) {
-    return userRepository.findById(userId).isPresent();
-  }
-
-  @Override
-  public List<CustomerDataMapper> list(
+  public List<CustomerGatewayResponseDTO> list(
       CustomerDbRequestDTO requestDTO, Integer page, Integer size) {
 
-    return repository.search(
-        requestDTO.getUserLogin(),
-        requestDTO.getName(),
-        requestDTO.getContact(),
-        requestDTO.isActive(),
-        page,
-        size);
+    return repository
+        .search(
+            requestDTO.getUserLogin(),
+            requestDTO.getName(),
+            requestDTO.getContact(),
+            requestDTO.isActive(),
+            page,
+            size)
+        .stream()
+        .map(this::toGatewayResponse)
+        .toList();
   }
 
   @Override
-  public CustomerDataMapper save(CustomerDbRequestDTO requestDTO) {
+  public CustomerGatewayResponseDTO save(CustomerDbRequestDTO requestDTO) {
     UserDataMapper user =
         userRepository
             .findById(requestDTO.getUserId())
@@ -63,22 +57,21 @@ public class JpaCustomer implements CustomerRegisterDsGateway {
                 () ->
                     new BusinessException(
                         "não era para essa excessão ter chegado aqui. coloca no interactor."));
-    UserDataMapper userLogado = securityFilter.obterUsuarioLogado();
 
-    CustomerDataMapper entity =
-        new CustomerDataMapper(
+    CustomerJpaEntity entity =
+        new CustomerJpaEntity(
             user,
             requestDTO.getName(),
             requestDTO.getContact(),
             requestDTO.getAddress(),
-            userLogado != null ? userLogado.getId() : null);
+            currentUserProvider.getCurrentUserId());
 
-    return repository.save(entity);
+    return toGatewayResponse(repository.save(entity));
   }
 
   @Override
-  public Optional<CustomerDataMapper> findById(UUID uuid) {
-    return repository.findById(uuid);
+  public Optional<CustomerGatewayResponseDTO> findById(UUID uuid) {
+    return repository.findById(uuid).map(this::toGatewayResponse);
   }
 
   @Override
@@ -87,13 +80,12 @@ public class JpaCustomer implements CustomerRegisterDsGateway {
   }
 
   @Override
-  public CustomerDataMapper update(UUID uuid, CustomerDbRequestDTO dbRequestDTO) {
-    Optional<CustomerDataMapper> customerDataMapperOptional = repository.findById(uuid);
+  public CustomerGatewayResponseDTO update(UUID uuid, CustomerDbRequestDTO dbRequestDTO) {
+    Optional<CustomerJpaEntity> customerOptional = repository.findById(uuid);
 
-    if (customerDataMapperOptional.isEmpty()) {
+    if (customerOptional.isEmpty()) {
       return null;
     }
-    UserDataMapper userLogado = securityFilter.obterUsuarioLogado();
     UserDataMapper user =
         dbRequestDTO.getUserId() != null
             ? userRepository
@@ -104,7 +96,7 @@ public class JpaCustomer implements CustomerRegisterDsGateway {
                             "não era para essa excessão ter chegado aqui. coloca no interactor."))
             : null;
 
-    CustomerDataMapper customerToUpdate = customerDataMapperOptional.get();
+    CustomerJpaEntity customerToUpdate = customerOptional.get();
 
     customerToUpdate.setName(
         dbRequestDTO.getName() == null ? customerToUpdate.getName() : dbRequestDTO.getName());
@@ -117,16 +109,28 @@ public class JpaCustomer implements CustomerRegisterDsGateway {
             ? customerToUpdate.getContact()
             : dbRequestDTO.getContact());
     customerToUpdate.setActive(dbRequestDTO.isActive());
-    customerToUpdate.setUpdatedBy(userLogado.getId());
+    customerToUpdate.setUpdatedBy(currentUserProvider.getCurrentUserId());
     customerToUpdate.setUser(user == null ? customerToUpdate.getUser() : user);
 
-    return repository.save(customerToUpdate);
+    return toGatewayResponse(repository.save(customerToUpdate));
   }
 
   @SuppressWarnings("OptionalGetWithoutIsPresent")
   @Override
   public void delete(UUID id) {
-    Optional<CustomerDataMapper> toBeDeleted = repository.findById(id);
+    Optional<CustomerJpaEntity> toBeDeleted = repository.findById(id);
     repository.delete(toBeDeleted.get());
+  }
+
+  private CustomerGatewayResponseDTO toGatewayResponse(CustomerJpaEntity entity) {
+    return new CustomerGatewayResponseDTO(
+        entity.getId(),
+        entity.getUser().getId(),
+        entity.getUser().getLogin(),
+        entity.getName(),
+        entity.getContact(),
+        entity.getAddress(),
+        entity.isActive(),
+        entity.getCreatedAt());
   }
 }

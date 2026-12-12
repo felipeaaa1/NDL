@@ -1,6 +1,6 @@
-package com.ndlcommerce.useCase.interfaces.customer;
+package com.ndlcommerce.application.port.out;
 
-import com.ndlcommerce.useCase.request.customer.CustomerResponseDTO;
+import com.ndlcommerce.application.dto.customer.CustomerResponseDTO;
 import java.util.List;
 
 public interface CustomerPresenter {
