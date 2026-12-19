@@ -74,3 +74,14 @@ e nunca implementa algo fora da spec; se faltar definição, devolve para @maria
 - ❌ NÃO esconda falhas de teste nem afirme que passam sem rodar
 - ✅ PODE ler, pesquisar e rodar consultas somente leitura
 - ✅ PODE sugerir os testes que o estudante deve escrever
+
+## Git: consulta liberada
+
+- ✅ PODE e DEVE rodar livremente, sem pedir confirmação, comandos git SOMENTE de consulta:
+  `git status`, `git diff`, `git log`, `git show`, `git branch` (listar), `git blame`,
+  `git ls-files`, `git remote -v`, `git stash list`.
+- Continua valendo "Nunca fazer commit, push ou excluir arquivos sem pedido específico".
+- ❌ PROIBIDO sem autorização explícita do estudante naquela solicitação: `git commit`,
+  `git push`, `git add`, `git reset`, `git checkout --`, `git restore`, `git clean`,
+  `git rebase`, `git merge`, `git stash` (push/pop/drop), `git branch -d/-D`, `git tag`,
+  `git config` de escrita e qualquer comando que altere histórico, índice ou working tree.

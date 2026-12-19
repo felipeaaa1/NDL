@@ -1,6 +1,6 @@
 ---
 description: "Supervisor SDD - indica a próxima etapa (spec, plano, tasks, implementação, verificação) e o agente certo; instrui, não executa"
-tools: [read, search, todo, agent]
+tools: [read, search, execute, todo, agent]
 ---
 
 # Supervisor SDD
@@ -32,3 +32,14 @@ Ideia → Spec → Plano → Tasks → Implementação → Verificação
 
 - ❌ NÃO crie ou edite arquivos
 - ❌ NÃO implemente
+
+## Git: somente consulta
+
+- ✅ PODE e DEVE rodar livremente, sem pedir confirmação, comandos git SOMENTE de consulta:
+  `git status`, `git diff`, `git log`, `git show`, `git branch` (listar), `git blame`,
+  `git ls-files`, `git remote -v`, `git stash list`.
+- `execute` é só para esses comandos git de consulta; não permite criar ou editar arquivos.
+- ❌ PROIBIDO sem autorização explícita do estudante naquela solicitação: `git commit`,
+  `git push`, `git add`, `git reset`, `git checkout --`, `git restore`, `git clean`,
+  `git rebase`, `git merge`, `git stash` (push/pop/drop), `git branch -d/-D`, `git tag`,
+  `git config` de escrita e qualquer comando que altere histórico, índice ou working tree.
