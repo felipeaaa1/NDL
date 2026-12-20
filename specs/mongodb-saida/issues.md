@@ -14,33 +14,64 @@ exigem T1-09, T1-10, T1-11 e T1-12 (Brand hexagonal e `CurrentUserProvider`).
 
 ---
 
-## [TRILHA-2] T2-01 — Subir MongoDB com docker compose
+## [TRILHA-2] T2-01 — Conectar ao MongoDB Atlas
 
-**Necessidade/contexto:** não há compose no repositório (há `Dockerfile` e
-`exemplo.env`).
+**Necessidade/contexto:** o projeto não tem Mongo configurado (há `Dockerfile` e
+`exemplo.env`, só com Postgres). Em vez de subir Mongo com docker compose, a
+trilha usa um cluster gratuito (M0) no MongoDB Atlas: `ndl-commerce`, AWS
+`sa-east-1`, banco `ndl_commerce`.
 
-**Objetivo:** `compose.yaml` só com Mongo para desenvolvimento.
+**Objetivo:** a aplicação ler a conexão com o Mongo por variável de ambiente
+(`MONGO_URI`), no mesmo padrão de `DB_URL`, usando um usuário dedicado e com
+privilégio mínimo.
 
-**O que você vai aprender:** imagem oficial `mongo`, volumes, healthcheck,
-variáveis de ambiente, `mongosh`.
+**O que você vai aprender:** cluster/usuário/Network Access no Atlas, connection
+string `mongodb+srv`, URL-encode da senha, variável de ambiente do sistema
+(`MONGO_URI`, **sem arquivo `.env`**), `mongosh`.
 
 **Tarefas:**
-- [ ] Criar `compose.yaml` com serviço `mongo` (porta 27017, volume nomeado,
-      `MONGO_INITDB_ROOT_USERNAME/PASSWORD` vindos do `.env`).
-- [ ] Healthcheck com `mongosh --eval "db.adminCommand('ping')"`.
-- [ ] Atualizar `exemplo.env` com `MONGO_URI`/credenciais **de exemplo**.
-- [ ] Conectar com `mongosh` e criar uma collection de teste.
-- [ ] Garantir que `.env` está no `.gitignore`.
+- [x] Criar o cluster gratuito `ndl-commerce` (M0, AWS `sa-east-1`).
+- [x] Criar o usuário `ndl_user` com `readWrite` **somente** em `ndl_commerce`
+      (nunca usar o usuário admin na app).
+- [x] Network Access: liberar apenas o seu IP (sem `0.0.0.0/0`).
+      (IPs liberados: PC profissional e empresa.)
+- [x] Montar a connection string `mongodb+srv://...` com a senha em URL-encode e
+      definir `MONGO_URI` como variável de ambiente do sistema (nunca commitar
+      a URI real).
+- [x] Atualizar `exemplo.env` com `MONGO_URI` **de placeholder** (sem senha real).
+- [x] Conectar com `mongosh` e executar `db.runCommand({ping:1})`.
+- [x] Criar uma collection de teste em `ndl_commerce`.
+- [x] (Opcional) Remover a collection de teste de `ndl_commerce` após validar.
+- [x] Garantir que a app lê `spring.data.mongodb.uri: ${MONGO_URI}` (sem URI
+      hardcoded).
+
+**Status/evidências (2026-12-20):** Network Access só com IP do PC profissional
+e da empresa (sem `0.0.0.0/0`); `mongosh` + `db.runCommand({ping:1})` retornou
+`{ ok: 1 }`; `insertOne` + `find` ok na collection de teste em `ndl_commerce`;
+`application.yml` usa `spring.data.mongodb.uri: ${MONGO_URI}` e `git grep` não
+achou URI/senha hardcoded.
 
 **Dicas/perguntas:**
-- Por que `latest` é má ideia? Fixe uma tag.
-- Mongo standalone aceita transações? (veja replica set) — importa mais
-  adiante.
+- O Free (M0) já é replica set: o que isso permite que um Mongo standalone não
+  permite? (transações — importa mais adiante.)
+- Por que não liberar `0.0.0.0/0` no Network Access? E se o seu IP mudar?
+- Por que a app não deve usar o usuário admin? O que `readWrite` só em
+  `ndl_commerce` limita?
+- A senha tem `@`, `:`, `/` ou `%`? O que quebra na URI sem URL-encode? Quando
+  `authSource` importa na connection string?
+- Por que `MONGO_URI` como variável do sistema, como `DB_URL`, e não em `.env`?
+- A latência de rede até o Atlas distorce baselines de performance: ao comparar
+  com Postgres local (T2-13 e afins), considere isso ou meça contra um Mongo
+  local.
+- Opcional: o compose local em `C:\Users\USER\Desktop\docker\compose.yaml` (fora
+  do repo) pode ser usado para testes/baseline local.
 
-**Arquivos prováveis:** `compose.yaml` (novo), `exemplo.env`, `.gitignore`.
+**Arquivos prováveis:** `exemplo.env`, `application.yml` (`spring.data.mongodb.uri`).
 
-**Critério de pronto:** `docker compose up -d mongo` fica `healthy`;
-`docker compose exec mongo mongosh --eval "db.runCommand({ping:1})"`.
+**Critério de pronto:** `mongosh` conecta ao cluster e
+`db.runCommand({ping:1})` retorna `ok: 1`; collection de teste criada;
+`exemplo.env` com `MONGO_URI` placeholder; a app lê
+`spring.data.mongodb.uri: ${MONGO_URI}`; nenhum segredo no repositório.
 
 **Dependências:** nenhuma.
 **Labels:** `trilha-2`, `mongodb`, `infra`.
@@ -209,7 +240,7 @@ queries, paginação, soft delete (`active`), regex x igualdade.
 - [ ] Reproduzir a semântica do JPA: `existsByNameAndActiveTrue`, soft delete,
       `PaginatedResult`.
 - [ ] Anotar com a condição de T2-04.
-- [ ] Teste manual: subir app com `provider=mongo` + compose e executar
+- [ ] Teste manual: subir app com `provider=mongo` + `MONGO_URI` (Atlas) e executar
       `POST/GET/PUT/DELETE /brands` (Swagger).
 
 **Dicas/perguntas:**

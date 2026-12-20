@@ -9,7 +9,8 @@ adapter com MongoDB.
 
 Estado atual relevante (código como fonte da verdade):
 
-- Sem Mongo, Testcontainers nem docker compose no repositório; testes de
+- Sem adapter Mongo nem Testcontainers no repositório, e sem docker compose
+  (o Mongo de desenvolvimento é o cluster Atlas `ndl-commerce`, via `MONGO_URI`); testes de
   persistência usam H2 (`src/test/resources/application-test.yml`, modo
   PostgreSQL, `ddl-auto: create-drop`, Flyway desligado).
 - Os gateways (`*DsGateway`) hoje ficam em `useCase.interfaces`; a trilha 1
@@ -23,7 +24,8 @@ Estado atual relevante (código como fonte da verdade):
 
 ## Objetivo
 
-1. Subir MongoDB local via `docker compose`.
+1. Conectar ao MongoDB Atlas (cluster gratuito `ndl-commerce`) via variável
+   de ambiente `MONGO_URI`.
 2. Implementar adapters Mongo para Brand (primeiro), Category e Product/SKU.
 3. Alternar o adapter ativo por propriedade/profile
    (`app.persistence.provider=jpa|mongo`) sem mudar `application`/`domain`.
@@ -53,8 +55,11 @@ Estado atual relevante (código como fonte da verdade):
 
 ## Escopo
 
-- Compose do Mongo, dependências (`spring-boot-starter-data-mongodb`,
-  Testcontainers) e propriedades.
+- Conexão com o Atlas (`MONGO_URI`), dependências (`spring-boot-starter-data-mongodb`,
+  Testcontainers) e propriedades. Atlas é para desenvolvimento/uso manual;
+  testes automatizados usam Testcontainers (exigem Docker). Mongo local via
+  compose é opcional, fora do repositório, para baseline de performance (a
+  latência de rede do Atlas distorce a comparação com o Postgres).
 - Documento de modelagem (ADR) com embed x reference para Brand, Category,
   Product e SKU.
 - Adapters Mongo de Brand, Category, Product/SKU; mappers documento<->DTO/domínio.
@@ -73,8 +78,8 @@ Estado atual relevante (código como fonte da verdade):
 
 ## Critérios de aceite
 
-- [ ] `docker compose up -d mongo` sobe o Mongo; credenciais por env, nunca
-      commitadas.
+- [ ] A aplicação conecta ao MongoDB Atlas via `MONGO_URI`; credenciais por
+      env, nunca commitadas.
 - [ ] `app.persistence.provider=mongo` usa o adapter Mongo para Brand (e
       demais migrados); `jpa` mantém o comportamento atual (default).
 - [ ] `application` e `domain` **sem** imports de Mongo/JPA (ArchUnit da T1
