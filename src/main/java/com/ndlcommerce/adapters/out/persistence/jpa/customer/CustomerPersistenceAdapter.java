@@ -1,12 +1,12 @@
 package com.ndlcommerce.adapters.out.persistence.jpa.customer;
 
-import com.ndlcommerce.adapters.persistence.user.JpaUserRepository;
-import com.ndlcommerce.adapters.persistence.user.UserDataMapper;
+import com.ndlcommerce.adapters.out.persistence.jpa.user.UserJpaEntity;
+import com.ndlcommerce.adapters.out.persistence.jpa.user.UserJpaRepository;
 import com.ndlcommerce.application.dto.customer.CustomerDbRequestDTO;
 import com.ndlcommerce.application.dto.customer.CustomerGatewayResponseDTO;
+import com.ndlcommerce.application.exception.BusinessException;
 import com.ndlcommerce.application.port.out.CurrentUserProvider;
 import com.ndlcommerce.application.port.out.CustomerRegisterDsGateway;
-import com.ndlcommerce.config.exception.BusinessException;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -14,12 +14,12 @@ import java.util.UUID;
 public class CustomerPersistenceAdapter implements CustomerRegisterDsGateway {
 
   private final JpaCustomerRepository repository;
-  private final JpaUserRepository userRepository;
+  private final UserJpaRepository userRepository;
   private final CurrentUserProvider currentUserProvider;
 
   public CustomerPersistenceAdapter(
       JpaCustomerRepository repository,
-      JpaUserRepository userRepository,
+      UserJpaRepository userRepository,
       CurrentUserProvider currentUserProvider) {
     this.repository = repository;
     this.userRepository = userRepository;
@@ -50,7 +50,7 @@ public class CustomerPersistenceAdapter implements CustomerRegisterDsGateway {
 
   @Override
   public CustomerGatewayResponseDTO save(CustomerDbRequestDTO requestDTO) {
-    UserDataMapper user =
+    UserJpaEntity user =
         userRepository
             .findById(requestDTO.getUserId())
             .orElseThrow(
@@ -86,7 +86,7 @@ public class CustomerPersistenceAdapter implements CustomerRegisterDsGateway {
     if (customerOptional.isEmpty()) {
       return null;
     }
-    UserDataMapper user =
+    UserJpaEntity user =
         dbRequestDTO.getUserId() != null
             ? userRepository
                 .findById(dbRequestDTO.getUserId())
