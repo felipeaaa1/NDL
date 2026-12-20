@@ -2,7 +2,7 @@ package com.ndlcommerce.adapters.web;
 
 import com.ndlcommerce.adapters.web.cursor.CursorUtil;
 import com.ndlcommerce.useCase.interfaces.productSku.ProductSkuInputBoundary;
-import com.ndlcommerce.useCase.model.OrderCursor;
+import com.ndlcommerce.application.model.OrderCursor;
 import com.ndlcommerce.useCase.request.product.ProductFilterDTO;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Nullable;

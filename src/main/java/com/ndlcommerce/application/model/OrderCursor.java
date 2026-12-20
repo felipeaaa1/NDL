@@ -1,4 +1,4 @@
-package com.ndlcommerce.useCase.model;
+package com.ndlcommerce.application.model;
 
 import java.time.LocalDateTime;
 import java.util.UUID;

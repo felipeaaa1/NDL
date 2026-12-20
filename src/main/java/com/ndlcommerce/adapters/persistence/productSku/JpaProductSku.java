@@ -1,7 +1,7 @@
 package com.ndlcommerce.adapters.persistence.productSku;
 
 import com.ndlcommerce.useCase.interfaces.productSku.ProductSkuRegisterDsGateway;
-import com.ndlcommerce.useCase.model.OrderCursor;
+import com.ndlcommerce.application.model.OrderCursor;
 import com.ndlcommerce.useCase.model.SliceResult;
 import com.ndlcommerce.useCase.request.productSku.ProductSkuDbRequestDTO;
 import com.ndlcommerce.useCase.request.productSku.ProductSkuResponseDTO;

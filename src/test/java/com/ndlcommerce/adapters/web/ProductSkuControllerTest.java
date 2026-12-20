@@ -10,7 +10,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.ndlcommerce.adapters.web.cursor.CursorUtil;
 import com.ndlcommerce.config.exception.GlobalExceptionHandler;
 import com.ndlcommerce.useCase.interfaces.productSku.ProductSkuInputBoundary;
-import com.ndlcommerce.useCase.model.OrderCursor;
+import com.ndlcommerce.application.model.OrderCursor;
 import com.ndlcommerce.useCase.request.product.ProductFilterDTO;
 import java.time.LocalDateTime;
 import java.util.Map;

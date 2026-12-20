@@ -259,6 +259,24 @@ class ProductRegisterInteractorTest {
   }
 
   @Test
+  void givenValidProductAndSku_whenCreate_thenSaveAndReturnProduct() {
+    ProductRequestDTO request = validCreateRequest(List.of(skuRequest("preto")));
+    ProductSku sku = validSku("TEN-COR-PRE");
+    ProductResponseDTO saved = new ProductResponseDTO();
+
+    when(productSkuFactory.create(anyString(), anyMap(), any(), anyInt(), eq(true)))
+        .thenReturn(sku);
+    when(productDsGateway.save(any(ProductDbRequestDTO.class))).thenReturn(saved);
+    when(productPresenter.prepareSuccessView(saved)).thenReturn(saved);
+
+    ProductResponseDTO response = interactor.create(request);
+
+    assertThat(response).isSameAs(saved);
+    verify(productDsGateway).save(any(ProductDbRequestDTO.class));
+    verify(productPresenter).prepareSuccessView(saved);
+  }
+
+  @Test
   void givenInvalidSku_whenCreate_thenPrepareInvalidSkuFailViewWithoutQueryingDatabase() {
     ProductRequestDTO request = validCreateRequest(List.of(skuRequest("preto")));
     ProductSku invalidSku = mock(ProductSku.class);

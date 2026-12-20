@@ -1,7 +1,7 @@
 package com.ndlcommerce.adapters.web.cursor;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.ndlcommerce.useCase.model.OrderCursor;
+import com.ndlcommerce.application.model.OrderCursor;
 import java.util.Base64;
 
 public final class CursorUtil {

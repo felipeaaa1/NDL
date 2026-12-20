@@ -2,7 +2,7 @@ package com.ndlcommerce.adapters.presenter.productSku;
 
 import com.ndlcommerce.adapters.web.cursor.CursorUtil;
 import com.ndlcommerce.useCase.interfaces.productSku.ProductSkuPresenter;
-import com.ndlcommerce.useCase.model.OrderCursor;
+import com.ndlcommerce.application.model.OrderCursor;
 import com.ndlcommerce.useCase.model.SliceResult;
 import com.ndlcommerce.useCase.request.productSku.ProductSkuResponseDTO;
 import java.util.HashMap;
