@@ -1,7 +1,0 @@
-Field <com.ndlcommerce.useCase.request.user.UserRequestDTO.email> is annotated with <jakarta.validation.constraints.Email> in (UserRequestDTO.java:0)
-Field <com.ndlcommerce.useCase.request.user.UserRequestDTO.email> is annotated with <jakarta.validation.constraints.NotBlank> in (UserRequestDTO.java:0)
-Field <com.ndlcommerce.useCase.request.user.UserRequestDTO.login> is annotated with <jakarta.validation.constraints.NotBlank> in (UserRequestDTO.java:0)
-Field <com.ndlcommerce.useCase.request.user.UserRequestDTO.login> is annotated with <jakarta.validation.constraints.Size> in (UserRequestDTO.java:0)
-Field <com.ndlcommerce.useCase.request.user.UserRequestDTO.password> is annotated with <jakarta.validation.constraints.NotBlank> in (UserRequestDTO.java:0)
-Field <com.ndlcommerce.useCase.request.user.UserRequestDTO.password> is annotated with <jakarta.validation.constraints.Size> in (UserRequestDTO.java:0)
-Field <com.ndlcommerce.useCase.request.user.UserRequestDTO.type> is annotated with <jakarta.validation.constraints.NotNull> in (UserRequestDTO.java:0)

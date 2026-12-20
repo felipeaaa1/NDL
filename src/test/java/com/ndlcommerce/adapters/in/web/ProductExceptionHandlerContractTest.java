@@ -8,12 +8,12 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.ndlcommerce.adapters.in.web.exception.GlobalExceptionHandler;
 import com.ndlcommerce.adapters.in.web.exception.ProductExceptionHandler;
 import com.ndlcommerce.application.dto.product.ProductFilterDTO;
 import com.ndlcommerce.application.exception.ProductAlreadyExistsException;
 import com.ndlcommerce.application.exception.ProductBusinessException;
 import com.ndlcommerce.application.port.in.ProductInputBoundary;
-import com.ndlcommerce.config.exception.GlobalExceptionHandler;
 import java.util.NoSuchElementException;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;

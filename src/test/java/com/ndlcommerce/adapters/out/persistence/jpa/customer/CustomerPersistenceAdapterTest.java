@@ -8,12 +8,12 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import com.ndlcommerce.adapters.persistence.user.JpaUserRepository;
-import com.ndlcommerce.adapters.persistence.user.UserDataMapper;
+import com.ndlcommerce.adapters.out.persistence.jpa.user.UserJpaEntity;
+import com.ndlcommerce.adapters.out.persistence.jpa.user.UserJpaRepository;
 import com.ndlcommerce.application.dto.customer.CustomerDbRequestDTO;
 import com.ndlcommerce.application.dto.customer.CustomerGatewayResponseDTO;
+import com.ndlcommerce.application.exception.BusinessException;
 import com.ndlcommerce.application.port.out.CurrentUserProvider;
-import com.ndlcommerce.config.exception.BusinessException;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -24,21 +24,21 @@ import org.mockito.ArgumentCaptor;
 class CustomerPersistenceAdapterTest {
 
   private final JpaCustomerRepository repository = mock(JpaCustomerRepository.class);
-  private final JpaUserRepository userRepository = mock(JpaUserRepository.class);
+  private final UserJpaRepository userRepository = mock(UserJpaRepository.class);
   private final CurrentUserProvider currentUser = mock(CurrentUserProvider.class);
   private final CustomerPersistenceAdapter adapter =
       new CustomerPersistenceAdapter(repository, userRepository, currentUser);
   private final UUID currentUserId = UUID.randomUUID();
   private final LocalDateTime createdAt = LocalDateTime.of(2026, 8, 12, 10, 0);
 
-  private UserDataMapper user(UUID id, String login) {
-    UserDataMapper user = mock(UserDataMapper.class);
+  private UserJpaEntity user(UUID id, String login) {
+    UserJpaEntity user = mock(UserJpaEntity.class);
     when(user.getId()).thenReturn(id);
     when(user.getLogin()).thenReturn(login);
     return user;
   }
 
-  private CustomerJpaEntity entity(UserDataMapper user) {
+  private CustomerJpaEntity entity(UserJpaEntity user) {
     CustomerJpaEntity entity = new CustomerJpaEntity(user, "John Doe", "1199999", "Street 1");
     entity.setId(UUID.randomUUID());
     entity.setCreatedAt(createdAt);
@@ -48,7 +48,7 @@ class CustomerPersistenceAdapterTest {
   @Test
   void givenExistingUser_whenSave_thenPersistAuditAndMapToGatewayDto() {
     UUID userId = UUID.randomUUID();
-    UserDataMapper user = user(userId, "john");
+    UserJpaEntity user = user(userId, "john");
     when(userRepository.findById(userId)).thenReturn(Optional.of(user));
     when(currentUser.getCurrentUserId()).thenReturn(currentUserId);
     when(repository.save(any(CustomerJpaEntity.class)))
@@ -87,7 +87,7 @@ class CustomerPersistenceAdapterTest {
 
   @Test
   void givenFilter_whenList_thenDelegateToCustomSearchAndMapResults() {
-    UserDataMapper user = user(UUID.randomUUID(), "john");
+    UserJpaEntity user = user(UUID.randomUUID(), "john");
     when(repository.search("john", "John", null, true, 0, 10)).thenReturn(List.of(entity(user)));
     var filter = new CustomerDbRequestDTO("John", null, null, true, "john");
 
@@ -107,7 +107,7 @@ class CustomerPersistenceAdapterTest {
 
   @Test
   void givenExistingCustomer_whenUpdate_thenKeepMissingFieldsAndAuditUpdater() {
-    UserDataMapper user = user(UUID.randomUUID(), "john");
+    UserJpaEntity user = user(UUID.randomUUID(), "john");
     CustomerJpaEntity existing = entity(user);
     when(repository.findById(existing.getId())).thenReturn(Optional.of(existing));
     when(repository.save(existing)).thenReturn(existing);

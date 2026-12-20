@@ -9,13 +9,13 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.ndlcommerce.adapters.persistence.user.JpaUserRepository;
+import com.ndlcommerce.adapters.in.web.security.TokenService;
 import com.ndlcommerce.application.dto.product.ProductFilterDTO;
 import com.ndlcommerce.application.dto.product.ProductResponseDTO;
 import com.ndlcommerce.application.model.SliceResult;
 import com.ndlcommerce.application.port.in.ProductInputBoundary;
+import com.ndlcommerce.application.port.in.UserAuthenticationInputBoundary;
 import com.ndlcommerce.config.SecurityConfiguration;
-import com.ndlcommerce.config.TokenService;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -35,7 +35,7 @@ class ProductControllerSecurityTest {
   @MockBean private ProductInputBoundary productInputBoundary;
 
   @MockBean private TokenService tokenService;
-  @MockBean private JpaUserRepository userRepository;
+  @MockBean private UserAuthenticationInputBoundary userAuthentication;
 
   @Test
   @DisplayName("Should allow GET /product without authentication")

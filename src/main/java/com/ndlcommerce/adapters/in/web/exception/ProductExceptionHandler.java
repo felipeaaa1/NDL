@@ -1,7 +1,7 @@
 package com.ndlcommerce.adapters.in.web.exception;
 
 import com.ndlcommerce.adapters.in.web.ProductController;
-import com.ndlcommerce.adapters.web.dto.ErrorResponseDTO;
+import com.ndlcommerce.adapters.in.web.dto.ErrorResponseDTO;
 import com.ndlcommerce.application.exception.ProductAlreadyExistsException;
 import com.ndlcommerce.application.exception.ProductBusinessException;
 import org.springframework.core.Ordered;

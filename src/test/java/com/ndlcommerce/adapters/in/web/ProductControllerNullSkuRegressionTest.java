@@ -5,6 +5,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.ndlcommerce.adapters.in.web.exception.GlobalExceptionHandler;
 import com.ndlcommerce.adapters.in.web.presenter.ProductResponseFormatter;
 import com.ndlcommerce.application.dto.brand.BrandGatewayResponseDTO;
 import com.ndlcommerce.application.dto.category.CategoryGatewayResponseDTO;
@@ -13,7 +14,6 @@ import com.ndlcommerce.application.port.out.BrandRepositoryPort;
 import com.ndlcommerce.application.port.out.CategoryRegisterDsGateway;
 import com.ndlcommerce.application.port.out.ProductRegisterDsGateway;
 import com.ndlcommerce.application.service.ProductRegisterInteractor;
-import com.ndlcommerce.config.exception.GlobalExceptionHandler;
 import com.ndlcommerce.domain.factory.interfaces.ProductFactory;
 import com.ndlcommerce.domain.factory.interfaces.ProductSkuFactory;
 import java.util.Optional;

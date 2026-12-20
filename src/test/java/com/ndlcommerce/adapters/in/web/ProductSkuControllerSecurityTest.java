@@ -7,12 +7,12 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.ndlcommerce.adapters.in.web.presenter.ProductSkuResponseFormatter;
-import com.ndlcommerce.adapters.persistence.user.JpaUserRepository;
+import com.ndlcommerce.adapters.in.web.security.TokenService;
 import com.ndlcommerce.application.dto.product.ProductFilterDTO;
 import com.ndlcommerce.application.dto.productSku.ProductSkuListView;
 import com.ndlcommerce.application.port.in.ProductSkuInputBoundary;
+import com.ndlcommerce.application.port.in.UserAuthenticationInputBoundary;
 import com.ndlcommerce.config.SecurityConfiguration;
-import com.ndlcommerce.config.TokenService;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
@@ -31,7 +31,7 @@ class ProductSkuControllerSecurityTest {
   @MockBean private ProductSkuInputBoundary productSkuInputBoundary;
   @MockBean private ProductSkuResponseFormatter productSkuResponseFormatter;
   @MockBean private TokenService tokenService;
-  @MockBean private JpaUserRepository userRepository;
+  @MockBean private UserAuthenticationInputBoundary userAuthentication;
 
   @Test
   void givenNoAuthentication_whenListSkus_thenAllowPublicRequest() throws Exception {

@@ -23,8 +23,8 @@ A spec é a fonte da verdade; código e testes devem rastrear os critérios de a
 | `carla-qa` | Cenários, revisão e verificação |
 
 Trilhas de estudo (migração Hexagonal + ArchUnit, MongoDB, threads): `specs/README.md`, com
-`spec.md` e `issues.md` em `specs/{trilha}/`. Alvo arquitetural: Hexagonal; o código atual ainda
-é Clean Architecture e ambos os layouts coexistem durante a migração.
+`spec.md` e `issues.md` em `specs/{trilha}/`. Arquitetura: Hexagonal (concluída na T1);
+`domain`, `application` e `adapters`, protegidos por ArchUnit sem freeze.
 
 ## Regras gerais
 
