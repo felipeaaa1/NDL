@@ -3,7 +3,7 @@ package com.ndlcommerce.config;
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 import static org.assertj.core.api.AssertionsForClassTypes.assertThatThrownBy;
 
-import com.ndlcommerce.adapters.web.cursor.CursorUtil;
+import com.ndlcommerce.adapters.in.web.cursor.CursorUtil;
 import com.ndlcommerce.application.model.OrderCursor;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;

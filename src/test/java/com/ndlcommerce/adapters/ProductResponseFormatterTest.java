@@ -3,11 +3,13 @@ package com.ndlcommerce.adapters;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.ndlcommerce.adapters.persistence.product.ProductResponseFormatter;
-import com.ndlcommerce.config.exception.BusinessException;
-import com.ndlcommerce.useCase.model.SliceResult;
-import com.ndlcommerce.useCase.request.product.ProductResponseDTO;
+import com.ndlcommerce.adapters.in.web.presenter.ProductResponseFormatter;
+import com.ndlcommerce.application.dto.product.ProductResponseDTO;
+import com.ndlcommerce.application.exception.ProductAlreadyExistsException;
+import com.ndlcommerce.application.exception.ProductBusinessException;
+import com.ndlcommerce.application.model.SliceResult;
 import java.util.List;
+import java.util.NoSuchElementException;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -43,9 +45,23 @@ class ProductResponseFormatterTest {
   }
 
   @Test
-  void givenInvalidSkuError_whenPrepareFailView_thenThrowBusinessException() {
+  void givenInvalidSkuError_whenPrepareFailView_thenThrowProductBusinessException() {
     assertThatThrownBy(() -> formatter.prepareFailView("SkuIsNotValid"))
-        .isInstanceOf(BusinessException.class)
+        .isInstanceOf(ProductBusinessException.class)
         .hasMessage("Um ou mais SKUs fornecidos são inválidos");
+  }
+
+  @Test
+  void givenDuplicateProductError_whenPrepareFailView_thenThrowProductAlreadyExistsException() {
+    assertThatThrownBy(() -> formatter.prepareFailView("ExistByName"))
+        .isInstanceOf(ProductAlreadyExistsException.class)
+        .hasMessage("Produto Já cadastrado");
+  }
+
+  @Test
+  void givenMissingCategoryError_whenPrepareFailView_thenKeepNotFoundException() {
+    assertThatThrownBy(() -> formatter.prepareFailView("CategoryNotFound"))
+        .isInstanceOf(NoSuchElementException.class)
+        .hasMessage("UUID da Categoria fornecida não foi encontrado");
   }
 }

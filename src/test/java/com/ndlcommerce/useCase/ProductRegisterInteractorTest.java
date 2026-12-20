@@ -6,21 +6,22 @@ import static org.mockito.Mockito.*;
 
 import com.ndlcommerce.application.dto.brand.BrandGatewayResponseDTO;
 import com.ndlcommerce.application.dto.category.CategoryGatewayResponseDTO;
+import com.ndlcommerce.application.dto.product.ProductCreateCommand;
+import com.ndlcommerce.application.dto.product.ProductDbRequestDTO;
+import com.ndlcommerce.application.dto.product.ProductResponseDTO;
+import com.ndlcommerce.application.dto.product.ProductSkuCommand;
+import com.ndlcommerce.application.dto.product.ProductUpdateCommand;
+import com.ndlcommerce.application.model.SliceResult;
 import com.ndlcommerce.application.port.out.BrandRepositoryPort;
 import com.ndlcommerce.application.port.out.CategoryRegisterDsGateway;
+import com.ndlcommerce.application.port.out.ProductPresenter;
+import com.ndlcommerce.application.port.out.ProductRegisterDsGateway;
+import com.ndlcommerce.application.service.ProductRegisterInteractor;
 import com.ndlcommerce.domain.factory.implementation.CommonProductFactoryImp;
 import com.ndlcommerce.domain.factory.interfaces.ProductFactory;
 import com.ndlcommerce.domain.factory.interfaces.ProductSkuFactory;
 import com.ndlcommerce.domain.model.implementation.CommonProductSku;
 import com.ndlcommerce.domain.model.interfaces.ProductSku;
-import com.ndlcommerce.useCase.interfaces.product.ProductPresenter;
-import com.ndlcommerce.useCase.interfaces.product.ProductRegisterDsGateway;
-import com.ndlcommerce.useCase.model.SliceResult;
-import com.ndlcommerce.useCase.request.product.ProductDbRequestDTO;
-import com.ndlcommerce.useCase.request.product.ProductRequestDTO;
-import com.ndlcommerce.useCase.request.product.ProductResponseDTO;
-import com.ndlcommerce.useCase.request.product.ProductUpdateRequestDTO;
-import com.ndlcommerce.useCase.request.productSku.ProductSkuRequestDTO;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.*;
@@ -99,14 +100,11 @@ class ProductRegisterInteractorTest {
         new ProductResponseDTO(
             productId, "Mouse", "Descrição atual", LocalDateTime.now().toString());
 
-    ProductUpdateRequestDTO requestDTO = mock(ProductUpdateRequestDTO.class);
+    ProductUpdateCommand requestDTO =
+        new ProductUpdateCommand("Mouse Pro", "Descrição atualizada", brandId, null);
     ProductResponseDTO failResponse = new ProductResponseDTO();
 
     when(productDsGateway.findById(productId)).thenReturn(Optional.of(currentProduct));
-    when(requestDTO.getBrand()).thenReturn(brandId);
-    when(requestDTO.getCategory()).thenReturn(null);
-    when(requestDTO.getName()).thenReturn("Mouse Pro");
-    when(requestDTO.getDescription()).thenReturn("Descrição atualizada");
     when(brandRepositoryPort.getById(brandId)).thenReturn(Optional.empty());
     when(productPresenter.prepareFailView("BrandNotFound")).thenReturn(failResponse);
 
@@ -114,7 +112,7 @@ class ProductRegisterInteractorTest {
 
     assertThat(response).isSameAs(failResponse);
     verify(productPresenter).prepareFailView("BrandNotFound");
-    verify(productDsGateway, never()).update(any(UUID.class), any(ProductUpdateRequestDTO.class));
+    verify(productDsGateway, never()).update(any(UUID.class), any(ProductUpdateCommand.class));
   }
 
   @Test
@@ -126,13 +124,10 @@ class ProductRegisterInteractorTest {
     ProductResponseDTO updatedProduct =
         new ProductResponseDTO(
             productId, "Notebook Gamer", "Descrição atualizada", createdAt.toString());
-    ProductUpdateRequestDTO requestDTO = mock(ProductUpdateRequestDTO.class);
+    ProductUpdateCommand requestDTO =
+        new ProductUpdateCommand("Notebook Gamer", "Descrição atualizada", null, null);
 
     when(productDsGateway.findById(productId)).thenReturn(Optional.of(currentProduct));
-    when(requestDTO.getBrand()).thenReturn(null);
-    when(requestDTO.getCategory()).thenReturn(null);
-    when(requestDTO.getName()).thenReturn("Notebook Gamer");
-    when(requestDTO.getDescription()).thenReturn("Descrição atualizada");
     when(productDsGateway.existsByNameAndIdNot("Notebook Gamer", productId)).thenReturn(false);
     when(productDsGateway.update(currentProduct.getUuid(), requestDTO)).thenReturn(updatedProduct);
     when(productPresenter.prepareSuccessView(any(ProductResponseDTO.class)))
@@ -244,7 +239,8 @@ class ProductRegisterInteractorTest {
   void givenUnknownBrandOnCreate_thenPrepareBrandNotFoundFailView() {
     UUID brandId = UUID.randomUUID();
 
-    ProductRequestDTO requestDTO = new ProductRequestDTO("teste", "teste", brandId, null);
+    ProductCreateCommand requestDTO =
+        new ProductCreateCommand("teste", "teste", brandId, null, List.of());
     ProductResponseDTO failResponseDTO = new ProductResponseDTO();
 
     when(brandRepositoryPort.getById(brandId)).thenReturn(Optional.empty());
@@ -260,7 +256,7 @@ class ProductRegisterInteractorTest {
 
   @Test
   void givenValidProductAndSku_whenCreate_thenSaveAndReturnProduct() {
-    ProductRequestDTO request = validCreateRequest(List.of(skuRequest("preto")));
+    ProductCreateCommand request = validCreateRequest(List.of(skuRequest("preto")));
     ProductSku sku = validSku("TEN-COR-PRE");
     ProductResponseDTO saved = new ProductResponseDTO();
 
@@ -278,7 +274,7 @@ class ProductRegisterInteractorTest {
 
   @Test
   void givenInvalidSku_whenCreate_thenPrepareInvalidSkuFailViewWithoutQueryingDatabase() {
-    ProductRequestDTO request = validCreateRequest(List.of(skuRequest("preto")));
+    ProductCreateCommand request = validCreateRequest(List.of(skuRequest("preto")));
     ProductSku invalidSku = mock(ProductSku.class);
     ProductResponseDTO failResponse = new ProductResponseDTO();
 
@@ -297,7 +293,7 @@ class ProductRegisterInteractorTest {
 
   @Test
   void givenDuplicatedSkuCodesInRequest_whenCreate_thenFailWithoutQueryingDatabase() {
-    ProductRequestDTO request =
+    ProductCreateCommand request =
         validCreateRequest(List.of(skuRequest("preto"), skuRequest("azul")));
     ProductSku firstSku = validSku("TEN-COR-PRE");
     ProductSku secondSku = validSku("TEN-COR-PRE");
@@ -317,7 +313,7 @@ class ProductRegisterInteractorTest {
 
   @Test
   void givenSkuCodeAlreadyStored_whenCreate_thenQueryCodesOnceAndPrepareConflictView() {
-    ProductRequestDTO request = validCreateRequest(List.of(skuRequest("preto")));
+    ProductCreateCommand request = validCreateRequest(List.of(skuRequest("preto")));
     ProductSku sku = validSku("TEN-COR-PRE");
     ProductResponseDTO failResponse = new ProductResponseDTO();
 
@@ -334,25 +330,19 @@ class ProductRegisterInteractorTest {
     verify(productDsGateway, never()).save(any());
   }
 
-  private ProductRequestDTO validCreateRequest(List<ProductSkuRequestDTO> skuRequests) {
+  private ProductCreateCommand validCreateRequest(List<ProductSkuCommand> skuRequests) {
     UUID brandId = UUID.randomUUID();
     UUID categoryId = UUID.randomUUID();
-    ProductRequestDTO request = mock(ProductRequestDTO.class);
-
-    when(request.getName()).thenReturn("Tênis Corre 4");
-    when(request.getDescription()).thenReturn("Tênis para corrida");
-    when(request.getBrand()).thenReturn(brandId);
-    when(request.getCategory()).thenReturn(categoryId);
-    when(request.getProductSkuRequestDTO()).thenReturn(skuRequests);
     when(brandRepositoryPort.getById(brandId))
         .thenReturn(Optional.of(mock(BrandGatewayResponseDTO.class)));
     when(categoryRegisterDsGateway.getById(categoryId))
         .thenReturn(Optional.of(mock(CategoryGatewayResponseDTO.class)));
-    return request;
+    return new ProductCreateCommand(
+        "Tênis Corre 4", "Tênis para corrida", brandId, categoryId, skuRequests);
   }
 
-  private ProductSkuRequestDTO skuRequest(String color) {
-    return new ProductSkuRequestDTO(Map.of("cor", color), new BigDecimal("499.90"), 8);
+  private ProductSkuCommand skuRequest(String color) {
+    return new ProductSkuCommand(Map.of("cor", color), new BigDecimal("499.90"), 8);
   }
 
   private ProductSku validSku(String skuCode) {

@@ -849,13 +849,18 @@ id ou porta, não por entidade.
 como contrato da porta.
 
 **Tarefas:**
-- [ ] Migrar Product (portas, service, DTOs, adapter, entity, controller).
-- [ ] Migrar ProductSku; mover `ProductSkuResponseFormatter` para
+- [x] Migrar Product (portas, service, DTOs, adapter, entity, controller).
+- [x] Migrar ProductSku; mover `ProductSkuResponseFormatter` para
       `adapters.in.web.presenter`.
-- [ ] Revisar `OrderCursor`, `SliceResult`, `CursorUtil` (cursor é HTTP ou
+- [x] Revisar `OrderCursor`, `SliceResult`, `CursorUtil` (cursor é HTTP ou
       aplicação? decida e mova).
-- [ ] Testes `JpaProduct*`/`JpaProductSku*` renomeados e verdes.
+- [x] Testes `JpaProduct*`/`JpaProductSku*` renomeados e verdes.
 - [ ] Atualizar store.
+
+**Nota de validação:** `clean verify` ainda falha em duas regras congeladas do
+ArchUnit (`StoreUpdateFailed`); a comparação completa do store com o baseline
+anterior não foi comprovada. Portanto, o critério `verify` verde e a ausência de
+Product no store permanecem pendentes.
 
 **Dicas/perguntas:**
 - `CursorUtil` codifica o cursor para a URL: o que é detalhe de transporte e
