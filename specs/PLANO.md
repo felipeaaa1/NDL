@@ -68,7 +68,7 @@ rótulos aplicados, três comentários feitos, `.\mvnw.cmd clean verify` verde.
 Verificação em cada bloco:
 
 1. [ ] `.\mvnw.cmd clean verify` verde.
-2. [ ] Testes de arquitetura (ArchUnit) passam; o freeze nunca aumenta.
+2. [ ] Testes de arquitetura (ArchUnit) passam, sem freeze.
 3. [ ] Sem mudança de comportamento (testes de Brand/features intactos).
 
 **Critério de pronto**: T1-20 concluída, freeze zerado (T1-19), regras
@@ -132,7 +132,7 @@ Avance somente se:
 
 | Sintoma | Causa provável | O que fazer |
 |---------|----------------|-------------|
-| `verify` falha no ArchUnit | Nova violação além do freeze | Corrija a dependência; não aumente o freeze |
+| `verify` falha no ArchUnit | Violação de dependência | Corrija a dependência; não há freeze nem exceção |
 | Conflito no PR da T1 | Branch desatualizada em relação à main | Atualize a branch com a main (git fetch && git merge origin/main) |
 | T2 bloqueada | Issue T1 exigida pendente | Consulte a tabela de bloqueios |
 | Testcontainers não sobe | Docker parado | Inicie o Docker e rode de novo |

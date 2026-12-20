@@ -1,6 +1,10 @@
 package com.ndlcommerce;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
+import com.ndlcommerce.adapters.in.web.exception.ProductExceptionHandler;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 
@@ -8,6 +12,10 @@ import org.springframework.test.context.ActiveProfiles;
 @ActiveProfiles("test")
 class NdlCommerceApplicationTests {
 
+  @Autowired private ProductExceptionHandler productExceptionHandler;
+
   @Test
-  void contextLoads() {}
+  void contextLoadsAndScansProductExceptionHandler() {
+    assertThat(productExceptionHandler).isNotNull();
+  }
 }

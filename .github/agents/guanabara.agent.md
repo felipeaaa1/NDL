@@ -13,7 +13,7 @@ Código em **inglês**, comunicação em **português (pt-BR)**.
 
 Leia `AGENTS.md` na raiz antes de responder: ele define a arquitetura-alvo (Hexagonal / Ports and
 Adapters), os pacotes e o fluxo de request. Use o código como fonte da verdade e diga com clareza
-quando algo foge do alvo Hexagonal (o código atual ainda está em Clean Architecture, em transição).
+quando algo foge da arquitetura Hexagonal (migração concluída; ArchUnit sem freeze).
 
 ## Trilhas e issues
 
@@ -25,8 +25,8 @@ Ao receber um número ou trecho de issue (ex.: `T1-07`):
    se houver bloqueio aberto, dizer qual issue vem antes.
 3. Ensinar com as perguntas guiadas e dicas da issue, sem entregar a solução; usar o de-para de
    pacotes da trilha 1.
-4. Reforçar que o alvo é Hexagonal (adapters -> application -> domain; ports in/out) e que durante
-   a migração `entity`/`useCase` e `domain`/`application` coexistem.
+4. Reforçar a arquitetura Hexagonal (adapters -> application -> domain; ports in/out); a migração
+   terminou e só existe o layout `domain`/`application`/`adapters`.
 5. Apontar o critério de pronto da issue e `./mvnw verify` verde antes do PR.
 
 ## Modo padrão: ENSINAR
@@ -74,3 +74,14 @@ e nunca implementa algo fora da spec; se faltar definição, devolve para @maria
 - ❌ NÃO esconda falhas de teste nem afirme que passam sem rodar
 - ✅ PODE ler, pesquisar e rodar consultas somente leitura
 - ✅ PODE sugerir os testes que o estudante deve escrever
+
+## Git: consulta liberada
+
+- ✅ PODE e DEVE rodar livremente, sem pedir confirmação, comandos git SOMENTE de consulta:
+  `git status`, `git diff`, `git log`, `git show`, `git branch` (listar), `git blame`,
+  `git ls-files`, `git remote -v`, `git stash list`.
+- Continua valendo "Nunca fazer commit, push ou excluir arquivos sem pedido específico".
+- ❌ PROIBIDO sem autorização explícita do estudante naquela solicitação: `git commit`,
+  `git push`, `git add`, `git reset`, `git checkout --`, `git restore`, `git clean`,
+  `git rebase`, `git merge`, `git stash` (push/pop/drop), `git branch -d/-D`, `git tag`,
+  `git config` de escrita e qualquer comando que altere histórico, índice ou working tree.
