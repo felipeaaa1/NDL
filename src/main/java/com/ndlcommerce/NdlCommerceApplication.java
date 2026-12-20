@@ -69,15 +69,9 @@ public class NdlCommerceApplication {
     // Dica: limite o scan a pacotes que NÃO têm controllers para evitar duplicidade
     // (controllers já serão achados pelo @SpringBootApplication)
     scanner.scan(
-        "com.ndlcommerce.useCase",
         "com.ndlcommerce.application.service",
-        "com.ndlcommerce.adapters.persistence.*",
         "com.ndlcommerce.adapters.out.persistence.jpa.*",
         "com.ndlcommerce.adapters.in.web.presenter.*",
-        // tinha esquecido a camada de persistencia, com isso não tinha instanciado a
-        // UserRegisterInteractor pq não tinha nenhuma classe implementando a UserRegisterDsGateway,
-        // que no caso quem ta implementando é a JpaUser.java
-        //              ,"com.ndlcommerce.adapters.persistence"
         "com.ndlcommerce.domain.factory"
         // NÃO scanneie "controllers" aqui. Deixe o @SpringBootApplication encontrá-los com o
         // @RestController
@@ -88,7 +82,6 @@ public class NdlCommerceApplication {
   static TypeFilter removeModelAndEntitiesFilter() {
     return (MetadataReader mr, MetadataReaderFactory mrf) ->
         (!mr.getClassMetadata().getClassName().endsWith("DTO")
-            && !mr.getClassMetadata().getClassName().toLowerCase().contains("exception")
-            && !mr.getClassMetadata().getClassName().contains(".useCase.model."));
+            && !mr.getClassMetadata().getClassName().toLowerCase().contains("exception"));
   }
 }

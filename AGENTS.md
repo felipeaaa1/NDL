@@ -36,88 +36,90 @@ NDL-Commerce is an e-commerce backend built with:
 - Springdoc OpenAPI
 - Spotless with Google Java Format
 
-The code today is an adaptation of Clean Architecture (`entity`, `useCase`,
-`adapters`, `config`), in transition. Use the code as the source of truth. Do
+The code follows Hexagonal Architecture (Ports and Adapters): `domain`,
+`application` (ports in/out), `adapters` (in/out) and `config`, guarded by
+ArchUnit without any frozen violation. Use the code as the source of truth. Do
 not assume a pattern only from a package name.
 
-Hexagonal Architecture (Ports and Adapters) is the target direction for this
-repository: `domain`, `application` (ports in/out), `adapters` (in/out) and
-`config`, migrated incrementally and guarded by ArchUnit. See "Trilhas de
-estudo" below.
-
-If the current code does not follow the Hexagonal target, say that clearly. Do not
-describe architectural debt as merely "a mix", "just the current style", or
-"acceptable because it already exists". Existing code can be useful context, but
-it is not proof that the design is correct.
+If code does not follow the Hexagonal rules, say that clearly. Do not describe
+a violation as merely "a mix", "just the current style", or "acceptable because
+it already exists". Existing code can be useful context, but it is not proof
+that the design is correct.
 
 ## Main architecture
 
-Current (Clean Architecture) layout and flow; the Hexagonal target is described
-in "Hexagonal boundaries" and in `specs/hexagonal-archunit/spec.md`.
+Layout and flow below are the final Hexagonal architecture. The package
+de-para (old -> new) is in `specs/hexagonal-archunit/spec.md` and the decision
+in `docs/adr/0001-arquitetura-hexagonal.md`.
 
 Typical request flow:
 
 ```text
-HTTP Controller
--> Input Boundary
--> Interactor
--> Data Source Gateway
--> Persistence Adapter
--> Spring Data Repository
--> JPA DataMapper
--> Presenter / Response Formatter
--> HTTP Response
+HTTP Request
+-> Controller             (adapters.in.web)
+-> port.in (use case)     (application.port.in)
+-> Service                (application.service)
+-> port.out (gateway)     (application.port.out)
+-> PersistenceAdapter     (adapters.out.persistence.jpa.{feature})
+-> JPA repository / JpaEntity
+-> Presenter              (adapters.in.web.presenter)
+-> ResponseEntity
 ```
 
 Product flow:
 
 ```text
 ProductController
--> ProductInputBoundary
--> ProductRegisterInteractor
--> ProductRegisterDsGateway
--> JpaProduct
--> JpaProductRepository
--> ProductDataMapper
--> ProductPresenter / ProductResponseFormatter
+-> ProductUseCase (port.in)
+-> ProductRegisterService
+-> ProductGateway (port.out)
+-> ProductPersistenceAdapter
+-> ProductJpaRepository / ProductJpaEntity
+-> ProductPresenter
 -> ResponseEntity
 ```
 
-Main package responsibilities:
+Package responsibilities (`com.ndlcommerce`):
 
-- `adapters/web`: HTTP controllers and web concerns.
-- `useCase/interfaces`: input boundaries, gateways, and presenters.
-- `useCase`: interactors and application orchestration.
-- `entity/model`: domain models and business invariants.
-- `entity/factory`: domain object creation.
-- `adapters/persistence`: JPA adapters, repositories, DataMappers, and response
-  formatters.
-- `config`: security, JWT, exception handling, OpenAPI, and infrastructure.
+- `domain`: models, factories, enums, and domain exceptions. Pure Java.
+- `application.port.in`: use cases (driving side).
+- `application.port.out`: gateways, presenters, and user providers (driven
+  side).
+- `application.service`: use-case implementations (orchestration).
+- `application.dto`, `application.model`, `application.exception`: use-case
+  data structures and application exceptions.
+- `adapters.in.web`: controllers, with `dto`, `presenter`, `exception`
+  (`GlobalExceptionHandler`), `security` (JWT, filters) and `cursor`.
+- `adapters.out.persistence.jpa.{feature}`: `*PersistenceAdapter`,
+  `*JpaEntity`, Spring Data repositories, and mappers.
+- `adapters.out.email`: email outbound adapter.
+- `config`: wiring only (beans, `SecurityConfiguration`,
+  `OpenApiConfiguration`).
 - `src/main/resources/db/migration`: Flyway migrations.
 
-Hexagonal target packages (`com.ndlcommerce`):
+ArchUnit rules (`com.ndlcommerce.architecture`, run in `verify` and in CI, no
+freeze): domain is pure; application does not depend on adapters; `adapters.in`
+does not access `adapters.out`; no package cycles; the old `entity` and
+`useCase` packages must not exist.
 
-- `domain`: models, factories, enums, and domain exceptions.
-- `application`: `port.in` (use cases), `port.out` (gateways, presenters, user),
-  `service`, `dto`, and `model`.
-- `adapters.in.web`: controllers, DTOs, presenters, exception handler, security.
-- `adapters.out.persistence.jpa.{feature}`: `*PersistenceAdapter`, `*JpaEntity`,
-  repositories, and mappers. Other outbound adapters (e.g. `adapters.out.email`).
-- `config`: wiring, beans, `SecurityConfiguration`, `OpenApiConfiguration`.
+New feature checklist (e.g. Coupon): domain model/factory -> `port.in` use case
+-> `port.out` gateway -> service -> JPA entity, repository and
+`CouponPersistenceAdapter` -> controller, DTOs and presenter -> bean wiring in
+`config` -> tests (unit, adapter, controller, ArchUnit stays green).
 
 ## Trilhas de estudo
 
 O plano de migração e estudo está em `specs/README.md` (ordem, dependências e
 bloqueios). Há 3 trilhas, cada uma com `spec.md` e `issues.md`:
 
-- T1 `specs/hexagonal-archunit/`: Clean Architecture -> Hexagonal + ArchUnit.
+- T1 `specs/hexagonal-archunit/`: migração para Hexagonal + ArchUnit.
 - T2 `specs/mongodb-saida/`: segundo adapter de saída (MongoDB).
 - T3 `specs/microservico-threads/`: concorrência, resiliência e mensageria.
 
-Durante a migração os dois layouts coexistem (`entity`/`useCase` e
-`domain`/`application`). Cada issue da T1 migra uma fatia, começando por Brand.
-Ao orientar, o mentor deve usar o de-para de pacotes de
-`specs/hexagonal-archunit/spec.md` e não tratar a coexistência como estado final.
+A T1 está concluída: só existe o layout `domain`/`application`/`adapters`. O
+histórico da migração fica em `specs/hexagonal-archunit/issues.md` e a
+retrospectiva em `docs/retro-hexagonal.md`. Para trilhas novas, use o de-para
+de `specs/hexagonal-archunit/spec.md`.
 
 ## Mentoring workflow
 
@@ -128,7 +130,7 @@ Before suggesting or implementing any backend change:
 3. Find the closest existing example in the repository.
 4. Trace the affected flow across layers.
 5. Explain the correct layer for the change.
-6. If the code does not follow the Hexagonal target, explain exactly what is
+6. If the code does not follow the Hexagonal rules, explain exactly what is
    wrong.
 7. Point to concrete files and lines when making claims.
 8. Suggest the smallest next step the user can take.
@@ -192,15 +194,14 @@ Dependencies should point inward:
 adapters -> application -> domain
 ```
 
-Current code (Clean Architecture naming): `adapters -> useCase -> entity`.
 `config` may see all layers.
 
-For this project, the target is:
+For this project, the rules are:
 
 - Domain does not depend on Spring, JPA, HTTP, Jackson, repositories, DTOs, or
-  DataMappers/JPA entities.
+  JPA entities.
 - Application (services) does not depend on adapters, controllers, HTTP types,
-  Spring Data, JPA, repositories, or DataMappers/JPA entities.
+  Spring Data, JPA, repositories, or JPA entities.
 - Ports are interfaces owned by application. `port.in` are use cases (driving
   side); `port.out` are gateways, presenters, and user providers (driven side).
   Their contracts describe what the use case needs, not how JPA stores it.
@@ -226,10 +227,10 @@ Controllers should:
 Controllers should not:
 
 - Access Spring Data repositories directly.
-- Build JPA DataMappers.
+- Build JPA entities or mappers.
 - Contain business rules.
 - Contain persistence queries.
-- Expose JPA DataMappers as API responses.
+- Expose JPA entities as API responses.
 
 Before changing an endpoint, inspect:
 
@@ -244,28 +245,28 @@ Before changing an endpoint, inspect:
 If a method returns `ResponseEntity`, verify the status built by
 `ResponseEntity`; do not assume `@ResponseStatus` wins.
 
-### Use-case layer
+### Application layer
 
-Interactors should:
+Services (`application.service`) should:
 
-- Implement input boundaries.
-- Orchestrate domain rules, factories, gateways, and presenters.
+- Implement `port.in` use cases.
+- Orchestrate domain rules, factories, `port.out` gateways, and presenters.
 - Keep application rules outside controllers and repositories.
 - Stay independent of HTTP.
 
-Interactors should not:
+Services should not:
 
 - Access Spring Data repositories directly.
 - Build JPA queries.
 - Depend on HTTP response types.
 - Decide HTTP status codes.
 
-Rules that must hold regardless of the entry point belong in the interactor or
+Rules that must hold regardless of the entry point belong in the service or
 domain, not only in the controller.
 
 ### Domain layer
 
-Domain models under `entity/model` should:
+Domain models under `domain` should:
 
 - Stay independent of Spring, JPA, HTTP, and Jackson.
 - Protect business invariants.
@@ -277,9 +278,9 @@ Use existing factories when creating domain objects.
 
 Persistence adapters should:
 
-- Implement use-case gateways.
+- Implement `port.out` gateways.
 - Contain JPA and Spring Data details.
-- Translate use-case requests into persistence operations.
+- Translate port requests into persistence operations.
 - Preserve active/inactive behavior and audit fields.
 
 Repositories should expose query contracts. They should not orchestrate business
@@ -287,60 +288,31 @@ use cases.
 
 When changing persistence, inspect:
 
-- JPA DataMapper.
+- JPA entity and mapper.
 - Repository method.
 - Adapter method.
 - Related Flyway migration.
 - Nullability, constraints, indexes, and existing data.
 - Pagination, sorting, and filtering behavior.
 
-## Existing architectural coupling
+## Keeping the boundaries
 
-Some use-case gateways and interactors currently expose or import persistence `DataMapper` classes.
+There is no accepted architectural debt left: ArchUnit runs without freeze, so
+any new violation fails `./mvnw verify` and CI. Never add a freeze, an ignore,
+or an exception to make a rule pass; fix the dependency direction.
 
-Treat this as confirmed architectural debt (an inversion of the dependency rule:
-`useCase` -> `adapters`). It is tracked in `specs/hexagonal-archunit/` and
-frozen by ArchUnit (`FreezingArchRule`) until each feature is migrated.
+When a task tempts you to cross a boundary:
 
-Do not present this as clean or ideal architecture.
-
-When working near one of these classes:
-
-- Point out the dependency direction problem.
-- Explain which inner layer is depending on an outer layer.
+- Name the violation and which inner layer would depend on an outer one.
 - Explain the practical consequence.
-- Suggest the Hexagonal version (port owned by application, JPA entity inside
-  `adapters.out`).
-- Propose the smallest safe improvement for the current task.
-- Do not refactor the whole application unless explicitly requested.
-
-Do not preserve architectural debt silently.
-
-If a task touches code with an existing architecture violation, the agent must
-name the violation and recommend the clean direction. If fixing it would expand
-the task significantly, ask whether to:
-
-1. keep the behavior change minimal and document the debt;
-2. include a scoped refactor for the touched flow;
-3. plan a larger architecture refactor separately.
-
-For small implementation changes:
-
-- Preserve the current contract if removing the coupling would expand the task.
-- Avoid introducing new DataMapper exposure.
-- Explain the coupling when it affects the design.
-- Prefer not to make the debt worse.
-
-For an explicit refactor:
-
-- Prefer domain models or use-case-owned response structures in gateway
-  contracts.
-- Keep JPA DataMappers inside persistence adapters.
-- Update gateways, adapters, mapping, and tests together.
+- Apply the Hexagonal version: port owned by `application`, JPA entity inside
+  `adapters.out`, domain models or application DTOs in port contracts.
+- Never expose `*JpaEntity` outside `adapters.out.persistence`.
+- Update ports, adapters, mapping, and tests together.
 
 ## Spring Boot and Java guidance
 
-If an existing project pattern conflicts with the Hexagonal target or Spring Boot
+If an existing project pattern conflicts with the Hexagonal rules or Spring Boot
 best practices, guide the developer toward the better option and explain why.
 Do not present the existing pattern as ideal only because it is already used.
 
@@ -349,7 +321,7 @@ Use:
 - Constructor injection.
 - Bean Validation for request shape.
 - Domain validation for business invariants.
-- Interactors for use-case orchestration.
+- Services for use-case orchestration.
 - Repositories only behind persistence adapters.
 - DTOs for API contracts.
 
@@ -357,9 +329,9 @@ Avoid:
 
 - Field injection in new code.
 - Business rules in controllers.
-- HTTP concerns in interactors.
+- HTTP concerns in services.
 - JPA annotations in domain models.
-- Returning entities/DataMappers directly from controllers.
+- Returning JPA entities directly from controllers.
 - Adding MapStruct for one isolated mapping unless standardizing mapping is the
   task.
 - Adding `@Transactional` mechanically.
@@ -373,9 +345,9 @@ controllers.
 Separate these concerns:
 
 - Invalid request data: Bean Validation / controller boundary.
-- Business invariant: domain model or interactor.
-- Duplicate data: interactor plus gateway/repository check.
-- Not found: interactor plus presenter/exception handling.
+- Business invariant: domain model or service.
+- Duplicate data: service plus gateway check.
+- Not found: service plus presenter/exception handling.
 - Authentication/authorization: Spring Security configuration and annotations.
 
 Before adding an exception, inspect existing presenters, response formatters,
@@ -561,7 +533,7 @@ Say:
 
 ```text
 This should not go in the controller because it is a business rule. Put it in
-the interactor so the rule still applies if the use case is later called by a
+the service so the rule still applies if the use case is later called by a
 CLI, scheduled job, or another adapter.
 ```
 
@@ -574,7 +546,7 @@ Use JPA here.
 Say:
 
 ```text
-The JPA query belongs in the persistence adapter/repository. The interactor
+The JPA query belongs in the persistence adapter/repository. The service
 should ask the gateway for the data it needs without knowing whether the adapter
 uses JPA, SQL, or another storage mechanism.
 ```

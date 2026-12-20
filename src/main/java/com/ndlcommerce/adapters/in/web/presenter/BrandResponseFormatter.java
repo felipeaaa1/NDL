@@ -1,10 +1,10 @@
 package com.ndlcommerce.adapters.in.web.presenter;
 
 import com.ndlcommerce.application.dto.brand.BrandResponseDTO;
+import com.ndlcommerce.application.exception.BusinessException;
+import com.ndlcommerce.application.exception.EntityAlreadyExistsException;
 import com.ndlcommerce.application.model.PaginatedResult;
 import com.ndlcommerce.application.port.out.BrandPresenter;
-import com.ndlcommerce.config.exception.BusinessException;
-import com.ndlcommerce.config.exception.EntityAlreadyExistsException;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;

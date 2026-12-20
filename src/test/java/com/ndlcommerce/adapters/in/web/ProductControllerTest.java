@@ -12,13 +12,13 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.setup.SharedHttpSessionConfigurer.sharedHttpSession;
 
+import com.ndlcommerce.adapters.in.web.exception.GlobalExceptionHandler;
 import com.ndlcommerce.application.dto.product.ProductCreateCommand;
 import com.ndlcommerce.application.dto.product.ProductFilterDTO;
 import com.ndlcommerce.application.dto.product.ProductResponseDTO;
 import com.ndlcommerce.application.dto.product.ProductUpdateCommand;
 import com.ndlcommerce.application.model.SliceResult;
 import com.ndlcommerce.application.port.in.ProductInputBoundary;
-import com.ndlcommerce.config.exception.GlobalExceptionHandler;
 import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;

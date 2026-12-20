@@ -6,7 +6,7 @@ e `issues.md` (issues pequenas, ordenadas, prontas para virar issues do GitHub).
 
 | Trilha | Pasta | Issues | Tema |
 |--------|-------|--------|------|
-| 1 | `specs/hexagonal-archunit/` | 20 | Clean Architecture -> Hexagonal + ArchUnit |
+| 1 | `specs/hexagonal-archunit/` | 20 | Hexagonal + ArchUnit (migração concluída) |
 | 2 | `specs/mongodb-saida/` | 13 | Segundo adapter de saída (MongoDB) |
 | 3 | `specs/microservico-threads/` | 18 | Concorrência, resiliência e mensageria |
 

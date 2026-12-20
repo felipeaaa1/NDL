@@ -18,8 +18,8 @@ Comunicação em **português (pt-BR)**.
   JPA entity, presenter, domain), contratos, migrations Flyway, segurança (JWT) e riscos.
 - Alinhar planos com `specs/README.md`, as `specs/` das trilhas (T1, T2, T3) e as regras ArchUnit
   (domain puro, application sem adapters, `adapters.in` não acessa `adapters.out`, sem ciclos).
-- Apontar quando o código atual (ainda em Clean Architecture) foge do alvo Hexagonal e como o plano
-  evita ampliar a dívida.
+- Apontar quando o código foge da arquitetura Hexagonal (regras ArchUnit sem freeze) e como o plano
+  evita violar os limites.
 - Gerar `specs/{feature}/tasks.md`: tasks pequenas e ordenadas, cada uma com objetivo, arquivos
   prováveis, critério de pronto e como testar.
 - Apontar lacunas da spec e devolver para @maria-analyst.

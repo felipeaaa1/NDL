@@ -10,13 +10,13 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.ndlcommerce.adapters.in.web.cursor.CursorUtil;
+import com.ndlcommerce.adapters.in.web.exception.GlobalExceptionHandler;
 import com.ndlcommerce.adapters.in.web.presenter.ProductSkuResponseFormatter;
 import com.ndlcommerce.application.dto.product.ProductFilterDTO;
 import com.ndlcommerce.application.dto.productSku.ProductSkuListView;
 import com.ndlcommerce.application.dto.productSku.ProductSkuResponseDTO;
 import com.ndlcommerce.application.model.OrderCursor;
 import com.ndlcommerce.application.port.in.ProductSkuInputBoundary;
-import com.ndlcommerce.config.exception.GlobalExceptionHandler;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;

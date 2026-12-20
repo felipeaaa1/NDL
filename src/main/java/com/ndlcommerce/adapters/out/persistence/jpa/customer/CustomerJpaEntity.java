@@ -1,6 +1,6 @@
 package com.ndlcommerce.adapters.out.persistence.jpa.customer;
 
-import com.ndlcommerce.adapters.persistence.user.UserDataMapper;
+import com.ndlcommerce.adapters.out.persistence.jpa.user.UserJpaEntity;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 import java.util.UUID;
@@ -25,7 +25,7 @@ public class CustomerJpaEntity {
 
   @ManyToOne(fetch = FetchType.LAZY)
   @JoinColumn(name = "user_id", nullable = false)
-  private UserDataMapper user;
+  private UserJpaEntity user;
 
   @Column(nullable = false, length = 255)
   private String name;
@@ -54,7 +54,7 @@ public class CustomerJpaEntity {
   private LocalDateTime updatedAt;
 
   public CustomerJpaEntity(
-      UserDataMapper user, String name, String contact, String address, UUID createdBy) {
+      UserJpaEntity user, String name, String contact, String address, UUID createdBy) {
     this.user = user;
     this.name = name;
     this.contact = contact;
@@ -62,7 +62,7 @@ public class CustomerJpaEntity {
     this.createdBy = createdBy;
   }
 
-  public CustomerJpaEntity(UserDataMapper user, String name, String contact, String address) {
+  public CustomerJpaEntity(UserJpaEntity user, String name, String contact, String address) {
     this.user = user;
     this.name = name;
     this.contact = contact;
