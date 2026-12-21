@@ -11,6 +11,10 @@ spring:
       ddl-auto: create-drop       # Cria as tabelas do zero e apaga ao final dos testes
     database-platform: org.hibernate.dialect.H2Dialect
     show-sql: true
+  data:
+    mongodb:
+      # Client Mongo conecta de forma preguiçosa: não exige servidor no ar nos testes de contexto
+      uri: mongodb://localhost:27017/ndl_commerce_test
   sendgrid:
     api-key: test-sendgrid-token
   flyway:
