@@ -9,6 +9,10 @@ spring:
     username: ${DB_USER}
     password: ${DB_PASSWORD}
     driver-class-name: org.postgresql.Driver
+  data:
+    mongodb:
+      uri: ${MONGO_URI}
+      uuid-representation: standard
   jpa:
     show-sql: true
     properties:

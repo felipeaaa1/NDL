@@ -88,13 +88,22 @@ achou URI/senha hardcoded.
 (Spring Boot 3.1+), escopos, conflito de autoconfig.
 
 **Tarefas:**
-- [ ] Adicionar `spring-boot-starter-data-mongodb`.
-- [ ] Adicionar `org.testcontainers:mongodb`, `postgresql` e `junit-jupiter`
+- [x] Adicionar `spring-boot-starter-data-mongodb`.
+- [x] Adicionar `org.testcontainers:mongodb`, `postgresql` e `junit-jupiter`
       (escopo test; use o BOM do Testcontainers ou o gerenciado pelo Boot).
-- [ ] Adicionar `spring-boot-testcontainers` (test).
+- [x] Adicionar `spring-boot-testcontainers` (test).
 - [ ] Subir o app com `provider=jpa` e conferir que nada mudou (e que o Mongo
       não tenta conectar de forma bloqueante).
-- [ ] Rodar `./mvnw verify` inteiro.
+      _Parcial: contexto de teste (`NdlCommerceApplicationTests`) sobe com H2 e
+      sem Mongo no ar; `spring-boot:run` real (Postgres/Atlas) NÃO foi validado._
+- [x] Rodar `./mvnw verify` inteiro.
+
+**Status (2026-12-20):** `spotless:check` e `clean verify` verdes (254 testes, 0
+falhas). Versões gerenciadas pelo Boot 3.5.6 (Mongo driver 5.5.1,
+spring-data-mongodb 4.5.4, Testcontainers 1.21.3). Removidos o
+`spring-data-bom:2026.1.1` e o `spring-data-jpa` solto (puxavam
+spring-data-jpa 4.2.1, linha do Boot 4). Strict mode (log INFO): 7 repositórios
+JPA, 0 Mongo, sem ambiguidade. Pendente: `spring-boot:run` real.
 
 **Dicas/perguntas:**
 - Com dois starters de dados, o Spring Data entra em "strict repository
