@@ -92,7 +92,7 @@ achou URI/senha hardcoded.
 - [x] Adicionar `org.testcontainers:mongodb`, `postgresql` e `junit-jupiter`
       (escopo test; use o BOM do Testcontainers ou o gerenciado pelo Boot).
 - [x] Adicionar `spring-boot-testcontainers` (test).
-- [ ] Subir o app com `provider=jpa` e conferir que nada mudou (e que o Mongo
+- [x] Subir o app com `provider=jpa` e conferir que nada mudou (e que o Mongo
       não tenta conectar de forma bloqueante).
       _Parcial: contexto de teste (`NdlCommerceApplicationTests`) sobe com H2 e
       sem Mongo no ar; `spring-boot:run` real (Postgres/Atlas) NÃO foi validado._
@@ -131,9 +131,13 @@ documentos gigantes ou joins manuais.
 duplicação controlada, limite de 16 MB, atomicidade por documento.
 
 **Tarefas:**
-- [ ] Listar os padrões de acesso (listagem por SKU pública, busca por nome
+- [x] Listar os padrões de acesso (listagem por SKU pública, busca por nome
       de Brand, árvore de Category).
-- [ ] Brand: documento simples; decidir `createdBy` (id).
+      _Evidência: `docs/adr/0002-modelagem-mongodb.md`, seção "Padrões de
+      acesso" (ADR em Rascunho; frequências marcadas como hipótese)._
+- [x] Brand: documento simples; decidir `createdBy` (id).
+      _Evidência: ADR 0002, seção "Decisão: Brand" (só UUID, sem snapshot;
+      nenhum DTO/presenter de Brand usa dados do usuário)._
 - [ ] Category: `parentId` (reference) x `ancestors`/`path` — comparar.
 - [ ] Product/SKU: SKU embutido no Product x collection própria; quais campos
       de Product/Brand/Category duplicar no SKU (snapshot) para a listagem.

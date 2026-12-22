@@ -79,7 +79,7 @@ class CategoryPersistenceAdapterTest {
     UUID originalParent = UUID.randomUUID();
     UUID requestedParent = changeParent ? UUID.randomUUID() : null;
     CategoryJpaEntity category = existing(originalParent);
-    when(repository.findById(category.getId())).thenReturn(Optional.of(category));
+    when(repository.findByIdAndActiveTrue(category.getId())).thenReturn(Optional.of(category));
     when(repository.save(category)).thenReturn(category);
     when(currentUser.getCurrentUserId()).thenReturn(userId);
 
@@ -97,7 +97,7 @@ class CategoryPersistenceAdapterTest {
   @Test
   void givenExistingCategory_whenDelete_thenDeactivateAndAudit() {
     CategoryJpaEntity category = existing(null);
-    when(repository.findById(category.getId())).thenReturn(Optional.of(category));
+    when(repository.findByIdAndActiveTrue(category.getId())).thenReturn(Optional.of(category));
     when(currentUser.getCurrentUserId()).thenReturn(userId);
 
     adapter.delete(category.getId());
@@ -106,6 +106,43 @@ class CategoryPersistenceAdapterTest {
     assertThat(category.getUpdatedBy()).isEqualTo(userId);
     verify(repository).save(category);
     verify(repository, never()).delete(any());
+  }
+
+  @Test
+  void givenInactiveOrMissingCategory_whenGetById_thenReturnEmpty() {
+    UUID id = UUID.randomUUID();
+    when(repository.findByIdAndActiveTrue(id)).thenReturn(Optional.empty());
+
+    assertThat(adapter.getById(id)).isEmpty();
+    verify(repository, never()).findById(any());
+  }
+
+  @Test
+  void givenActiveCategory_whenGetById_thenReturnDto() {
+    CategoryJpaEntity category = existing(null);
+    when(repository.findByIdAndActiveTrue(category.getId())).thenReturn(Optional.of(category));
+
+    assertThat(adapter.getById(category.getId()))
+        .contains(new CategoryGatewayResponseDTO(category.getId(), "Original", null, createdAt));
+  }
+
+  @Test
+  void givenInactiveOrMissingCategory_whenUpdate_thenReturnNullWithoutSaving() {
+    UUID id = UUID.randomUUID();
+    when(repository.findByIdAndActiveTrue(id)).thenReturn(Optional.empty());
+
+    assertThat(adapter.update(id, new CategoryDbRequestDTO("Updated", null))).isNull();
+    verify(repository, never()).save(any());
+  }
+
+  @Test
+  void givenInactiveOrMissingCategory_whenDelete_thenDoNothing() {
+    UUID id = UUID.randomUUID();
+    when(repository.findByIdAndActiveTrue(id)).thenReturn(Optional.empty());
+
+    adapter.delete(id);
+
+    verify(repository, never()).save(any());
   }
 
   @Test

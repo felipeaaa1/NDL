@@ -43,5 +43,7 @@ api:
   versao: 1.0.0
 app:
   domain: ${DOMINIO_APLICACAO}
+  persistence:
+    provider: ${PERSISTENCE_PROVIDER:jpa}
 springdoc:
   override-with-generic-response: false

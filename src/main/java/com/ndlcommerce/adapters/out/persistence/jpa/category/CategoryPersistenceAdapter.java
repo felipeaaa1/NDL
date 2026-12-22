@@ -73,7 +73,7 @@ public class CategoryPersistenceAdapter implements CategoryRegisterDsGateway {
 
   @Override
   public Optional<CategoryGatewayResponseDTO> getById(UUID uuid) {
-    Optional<CategoryJpaEntity> mapperById = repository.findById(uuid);
+    Optional<CategoryJpaEntity> mapperById = repository.findByIdAndActiveTrue(uuid);
 
     return mapperById.map(this::mapperToDTO);
   }
@@ -86,7 +86,7 @@ public class CategoryPersistenceAdapter implements CategoryRegisterDsGateway {
   @Override
   public CategoryGatewayResponseDTO update(
       UUID categoryUUID, CategoryDbRequestDTO categoryDbRequestDTO) {
-    Optional<CategoryJpaEntity> categoryOptional = repository.findById(categoryUUID);
+    Optional<CategoryJpaEntity> categoryOptional = repository.findByIdAndActiveTrue(categoryUUID);
 
     if (categoryOptional.isEmpty()) {
       return null;
@@ -111,7 +111,7 @@ public class CategoryPersistenceAdapter implements CategoryRegisterDsGateway {
   @Override
   public void delete(UUID categoryId) {
 
-    Optional<CategoryJpaEntity> categoryOptional = repository.findById(categoryId);
+    Optional<CategoryJpaEntity> categoryOptional = repository.findByIdAndActiveTrue(categoryId);
 
     if (categoryOptional.isEmpty()) {
       return;
