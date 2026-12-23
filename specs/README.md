@@ -1,7 +1,7 @@
 # Trilhas de estudo — NDL-Commerce
 
 Três trilhas para **aprender fazendo**. Você escreve o código; o mentor
-(`guanabara`) só orienta e revisa. Cada trilha tem `spec.md` (o quê e por quê)
+(`NDL_GUANABARA`) só orienta e revisa. Cada trilha tem `spec.md` (o quê e por quê)
 e `issues.md` (issues pequenas, ordenadas, prontas para virar issues do GitHub).
 
 | Trilha | Pasta | Issues | Tema |

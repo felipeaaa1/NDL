@@ -1,9 +1,7 @@
 # ADR 0002 — Modelagem MongoDB (embed x reference)
 
-**Status:** Decisões de Brand confirmadas pelo estudante (`createdBy` só ID,
-nomes, busca, unicidade). Cobre apenas os checks 1 e 2 da T2-03 (padrões de
-acesso e decisão de Brand). Category, Product/SKU, snapshot e diagramas ASCII
-serão adicionados nos próximos checks. Frequências seguem como hipótese.
+**Status:** T2-03 finalizada: padrões de acesso, Brand, Category, Product/SKU,
+snapshots e diagramas foram decididos. As frequências continuam sendo hipóteses.
 
 ## Contexto
 
@@ -30,11 +28,10 @@ A coluna "frequência" é **hipótese**: não há métricas nem logs no reposit�
 - **Quem lê mais: listagem de SKU ou edição de Product?** Hipótese: a listagem
   pública de SKU, por ser a vitrine, enquanto Product é editado por
   administradores. Isso favorece uma leitura barata de SKU, com os campos de
-  Product necessários já à mão (a decidir no check de Product/SKU).
+  Product necessários no snapshot do SKU.
 - **Se Brand é renomeada, quantos documentos mudam?** No relacional, um só: a
-  listagem de SKU não traz o nome da Brand (só filtra por `brandId`). Se a
-  Brand for copiada nos documentos de Product/SKU, serão todos os que a
-  referenciam; a estratégia é decidida em check posterior.
+  listagem de SKU não traz o nome da Brand (só filtra por `brandId`). No
+  Mongo, apenas a Brand muda: os SKUs não duplicam seu nome.
 - **Quais invariantes precisam de atomicidade?** Pelo código atual: unicidade
   de nome entre ativos (`existsByNameAndActiveTrue`, em Brand e Category) e
   existência do `parentId` (`existsById`). Ambas são checadas antes de salvar,
@@ -96,7 +93,7 @@ Documento proposto (apenas proposta; nada implementado):
 - Busca por nome e unicidade: ver decisões abaixo.
 
 ```text
-brands
+brand
 {
   _id:       UUID,
   name:      "Nike",
@@ -186,9 +183,125 @@ migration `V13__...` que remova o `UNIQUE` de `brand.name` e crie
   Mongo; sem ele a unicidade fica só na checagem do use case.
 - Soft delete (`active`) é mantido para preservar o comportamento atual.
 
+## Decisão: Category
+
+Usar `parentId` como referência à Category pai, ou `null` para uma raiz. Não
+usar `ancestors` nem `path` agora: o código atual só faz listagem plana por
+pai, sem consulta de descendentes. Essas alternativas facilitariam percorrer a
+hierarquia, mas duplicariam dados e exigiriam atualizações ao mover uma
+categoria, sem atender a uma consulta atual.
+
+## Decisão: Product e SKU
+
+`product` e `product_sku` são collections próprias, sem embed de SKUs no
+Product; cada SKU referencia seu Product por `productId`. O SKU mantém
+`active`, `skuCode` com unicidade global, `attributes`, `price`, `stock`,
+`createdAt` e `updatedAt`, além da referência e da auditoria.
+
+O snapshot no SKU copia somente `name`, `description`, `brandId`,
+`categoryId` e `productActive` do Product (`productActive` corresponde a
+`active` no Product). Não copia o nome da Brand nem o da Category.
+
+### Estratégia de atualização do snapshot
+
+- Criar um SKU captura o snapshot atual do Product.
+- Ao atualizar um Product, sincronizar todos os campos copiados nos SKUs que
+  referenciam seu `productId` com `updateMany`. Desativar ou reativar Product
+  também atualiza `productActive` nos SKUs.
+- A sincronização pode ser síncrona, mas uma falha pode deixar a atualização
+  parcial. É necessário prever retry e reconciliação com o estado atual do
+  Product, inclusive para SKUs criados durante a atualização.
+- Renomear Brand não atualiza SKUs: eles não duplicam o nome da Brand.
+
+### Consequências e trade-offs
+
+Collections próprias evitam que o crescimento dos SKUs faça o documento do
+Product atingir o limite de 16 MB e permitem paginação por cursor diretamente
+por SKU. Em troca, o snapshot exige sincronização e pode haver inconsistência
+temporária entre Product e SKU, mesmo quando a atualização é síncrona.
+`updateMany` não é uma transação multi-documento: cada alteração de documento
+é atômica individualmente, mas o conjunto não é atômico.
+
+## Diagramas dos documentos
+
+Exemplos de documentos propostos, ainda não implementados:
+
+### brand
+
+```text
+brand
+{
+  _id:       UUID,
+  name:      "Nike",
+  active:    true,
+  createdBy: UUID,
+  createdAt: ISODate,
+  updatedBy: UUID | null,
+  updatedAt: ISODate
+}
+```
+
+### category
+
+```text
+category
+{
+  _id:       UUID,
+  name:      "Shoes",
+  parentId:  UUID | null,
+  active:    true,
+  createdBy: UUID,
+  createdAt: ISODate,
+  updatedBy: UUID | null,
+  updatedAt: ISODate
+}
+```
+
+### product
+
+```text
+product
+{
+  _id:         UUID,
+  name:        "Running shoe",
+  description: "Lightweight shoe",
+  brandId:     UUID,
+  categoryId:  UUID,
+  active:      true,
+  createdBy:   UUID,
+  createdAt:   ISODate,
+  updatedBy:   UUID | null,
+  updatedAt:   ISODate
+}
+```
+
+### product_sku
+
+```text
+product_sku
+{
+  _id:           UUID,
+  productId:     UUID,
+  skuCode:       "SHOE-42",
+  attributes:    { size: "42" },
+  price:         Decimal128("199.90"),
+  stock:         10,
+  active:        true,
+  name:          "Running shoe",
+  description:   "Lightweight shoe",
+  brandId:       UUID,
+  categoryId:    UUID,
+  productActive: true,
+  createdBy:     UUID,
+  createdAt:     ISODate,
+  updatedBy:     UUID | null,
+  updatedAt:     ISODate
+}
+```
+
 ## Questões em aberto
 
-- Collection no singular (`brand`) e `_id` UUID: confirmar o singular.
-- Unicidade de Product também por índice parcial? E criar a migration V13 no
-  Postgres para igualar a regra?
+- Como alinhar a unicidade de Product no Mongo ao comportamento do JPA:
+  também usar índice parcial?
+- Criar migration no PostgreSQL para alinhar a regra de unicidade?
 - Frequência das consultas é hipótese (indiferente para o estudante).

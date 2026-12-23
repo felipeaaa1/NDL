@@ -16,11 +16,11 @@ A spec é a fonte da verdade; código e testes devem rastrear os critérios de a
 
 | Agente | Papel |
 |--------|-------|
-| `sdd-supervisor` | Indica a próxima etapa e o agente certo |
-| `maria-analyst` | Elicita e escreve a spec |
-| `wilson-architect` | Plano (Arquitetura Hexagonal) e tasks |
-| `guanabara` | Desenvolvedor mentor: ensina; só implementa se solicitado |
-| `carla-qa` | Cenários, revisão e verificação |
+| `NDL_SUPERVISOR` | Indica a próxima etapa e o agente certo |
+| `NDL_MARIA_ANALYST` | Elicita e escreve a spec |
+| `NDL_WILSON_ARCHITECT` | Plano (Arquitetura Hexagonal) e tasks |
+| `NDL_GUANABARA` | Desenvolvedor mentor: ensina; só implementa se solicitado |
+| `NDL_CARLA_QA` | Cenários, revisão e verificação |
 
 Trilhas de estudo (migração Hexagonal + ArchUnit, MongoDB, threads): `specs/README.md`, com
 `spec.md` e `issues.md` em `specs/{trilha}/`. Arquitetura: Hexagonal (concluída na T1);

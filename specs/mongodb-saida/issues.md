@@ -134,16 +134,25 @@ duplicação controlada, limite de 16 MB, atomicidade por documento.
 - [x] Listar os padrões de acesso (listagem por SKU pública, busca por nome
       de Brand, árvore de Category).
       _Evidência: `docs/adr/0002-modelagem-mongodb.md`, seção "Padrões de
-      acesso" (ADR em Rascunho; frequências marcadas como hipótese)._
+      acesso" (frequências marcadas como hipótese)._
 - [x] Brand: documento simples; decidir `createdBy` (id).
       _Evidência: ADR 0002, seção "Decisão: Brand" (só UUID, sem snapshot;
       nenhum DTO/presenter de Brand usa dados do usuário)._
-- [ ] Category: `parentId` (reference) x `ancestors`/`path` — comparar.
-- [ ] Product/SKU: SKU embutido no Product x collection própria; quais campos
+- [x] Category: `parentId` (reference) x `ancestors`/`path` — comparar.
+      _Evidência: `docs/adr/0002-modelagem-mongodb.md`, seção "Decisão:
+      Category": referência `parentId`, sem `ancestors`/`path`._
+- [x] Product/SKU: SKU embutido no Product x collection própria; quais campos
       de Product/Brand/Category duplicar no SKU (snapshot) para a listagem.
-- [ ] Definir estratégia de atualização do snapshot quando Brand muda.
-- [ ] Desenhar em ASCII cada documento e escrever
+      _Evidência: `docs/adr/0002-modelagem-mongodb.md`, seção "Decisão:
+      Product e SKU": collections próprias e snapshot de cinco campos._
+- [x] Definir estratégia de atualização do snapshot quando Brand muda.
+      _Evidência: `docs/adr/0002-modelagem-mongodb.md`, seção "Estratégia de
+      atualização do snapshot": Brand renomeada não atualiza SKUs; mudanças
+      em Product usam `updateMany`, com retry e reconciliação._
+- [x] Desenhar em ASCII cada documento e escrever
       `docs/adr/0002-modelagem-mongodb.md`.
+      _Evidência: `docs/adr/0002-modelagem-mongodb.md`, seção "Diagramas dos
+      documentos": brand, category, product e product_sku._
 
 **Dicas/perguntas:**
 - "Quem lê mais: listagem de SKU ou edição de Product?" A resposta decide o
