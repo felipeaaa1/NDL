@@ -3,14 +3,14 @@
 ## Overview
 
 Este plano organiza, em ordem, o que fazer a seguir nas três trilhas de
-`specs/` (ver `specs/README.md`). Você escreve o código; o agente `guanabara`
+`specs/` (ver `specs/README.md`). Você escreve o código; o agente `NDL_GUANABARA`
 só ensina e revisa. O ritmo é de aprendizado, não de velocidade.
 
 ## Quick Start
 
-1. Pergunte ao `sdd-supervisor`: "Qual é a próxima etapa?"
-2. Peça ao `guanabara`: "Me explique a T1-01".
-3. Faça sozinho e peça revisão ao `guanabara`.
+1. Pergunte ao `NDL_SUPERVISOR`: "Qual é a próxima etapa?"
+2. Peça ao `NDL_GUANABARA`: "Me explique a T1-01".
+3. Faça sozinho e peça revisão ao `NDL_GUANABARA`.
 
 ## Visão geral do fluxo
 
@@ -28,17 +28,17 @@ Legenda: `-->` sequência obrigatória; `---` intercalação opcional.
 
 Repita para cada issue (T1-xx, T2-xx, T3-xx):
 
-1. [ ] **`sdd-supervisor`**: confirme que a issue é a próxima etapa.
-2. [ ] **`guanabara` (entender)**: peça "me explique a T?-??" e leia a issue.
-3. [ ] **`carla-qa` (prever testes)**: peça os cenários antes de codar.
+1. [ ] **`NDL_SUPERVISOR`**: confirme que a issue é a próxima etapa.
+2. [ ] **`NDL_GUANABARA` (entender)**: peça "me explique a T?-??" e leia a issue.
+3. [ ] **`NDL_CARLA_QA` (prever testes)**: peça os cenários antes de codar.
 4. [ ] **Você implementa**: uma issue = um PR pequeno.
-5. [ ] **Revisão**: peça ao `guanabara` (e à `carla-qa`) para revisar.
+5. [ ] **Revisão**: peça ao `NDL_GUANABARA` (e à `NDL_CARLA_QA`) para revisar.
 6. [ ] **Fechar**: rode `.\mvnw.cmd clean verify` e registre o aprendizado
    no PR (modelo abaixo).
 
 ### Regra de ouro
 
-Só peça "implemente" ao `guanabara` depois de **tentar e travar**, e apenas
+Só peça "implemente" ao `NDL_GUANABARA` depois de **tentar e travar**, e apenas
 para **uma task pequena**. Antes disso, peça dicas, não a solução.
 
 ## Passo 0 — Preparação
@@ -116,7 +116,7 @@ Avance somente se:
 1. [ ] Todas as issues da fase fechadas, com `.\mvnw.cmd clean verify` verde.
 2. [ ] Registro de aprendizado preenchido em cada PR.
 3. [ ] Você consegue explicar a fase sem consultar o código.
-4. [ ] Revisão final do `guanabara` e da `carla-qa` sem pendências.
+4. [ ] Revisão final do `NDL_GUANABARA` e da `NDL_CARLA_QA` sem pendências.
 
 ## Registro de aprendizado (cole no PR)
 
@@ -136,5 +136,5 @@ Avance somente se:
 | Conflito no PR da T1 | Branch desatualizada em relação à main | Atualize a branch com a main (git fetch && git merge origin/main) |
 | T2 bloqueada | Issue T1 exigida pendente | Consulte a tabela de bloqueios |
 | Testcontainers não sobe | Docker parado | Inicie o Docker e rode de novo |
-| Travou numa task | Conceito não entendido | Peça dica ao `guanabara`; só depois "implemente" |
-| Não sabe a próxima etapa | Perdeu o fio | Pergunte ao `sdd-supervisor` |
+| Travou numa task | Conceito não entendido | Peça dica ao `NDL_GUANABARA`; só depois "implemente" |
+| Não sabe a próxima etapa | Perdeu o fio | Pergunte ao `NDL_SUPERVISOR` |
