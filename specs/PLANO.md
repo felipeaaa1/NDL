@@ -19,8 +19,7 @@ só ensina e revisa. O ritmo é de aprendizado, não de velocidade.
    Passo 0         Passo 1        Passo 3          Passo 4            final
                       |
                       +--- intercalada: [Trilha 3 fase A] (Passo 2)
-                           T3-01..T3-10 na baseline Java 25, como "descanso"
-                           entre issues da T1 (recursos introduzidos no Java 21)
+                           T3-01..T3-10, como "descanso" entre issues da T1
 ```
 
 Legenda: `-->` sequência obrigatória; `---` intercalação opcional.
@@ -78,11 +77,8 @@ estritas ativas no CI (T1-05) e retrospectiva escrita.
 ## Passo 2 — Trilha 3, fase A (experimentos)
 
 Issues T3-01 a T3-10 (laboratório, threads, race condition, executors,
-`CompletableFuture`, virtual threads, `@Async`, check-then-act). Os experimentos
-rodam na baseline Java 25 / Spring Boot 3.5.6; virtual threads e as APIs
-estudadas que foram introduzidas no Java 21 usam esse release como referência.
-Não dependem da refatoração: use entre
-issues da Trilha 1 como descanso.
+`CompletableFuture`, virtual threads, `@Async`, check-then-act). Não dependem
+da refatoração: use entre issues da Trilha 1 como descanso.
 
 **Critério de pronto**: relatório de cada experimento (modelo da T3-01)
 com números medidos e conclusão em suas palavras.
@@ -104,32 +100,14 @@ Sequência: T2-01..T2-04 (infra) -> T2-05..T2-09 (Brand) -> T2-10..T2-13.
 **Critério de pronto**: `app.persistence.provider` troca JPA/Mongo sem alterar
 o domínio; testes de contrato passam nos dois adapters; CI verde.
 
-## Passo 4 — Trilha 3, fase B (#16, #17, #19 e Service Bus Queue)
+## Passo 4 — Trilha 3, fase B (#16, #17, #19)
 
-Issues T3-11 a T3-19: timeouts, Resilience4j (T3-12, #19), idempotência,
-Outbox (T3-14, #16), RabbitMQ (T3-15, #17), consumer idempotente (T3-16),
-correlation id (T3-17), Azure Service Bus Queue (T3-19) e retrospectiva
-(T3-18, atividade final após o novo laboratório).
-
-Sequência: T3-11 -> T3-13 -> T3-14 -> T3-15 -> T3-12 -> T3-16 -> T3-17 ->
-T3-19 -> T3-18. T3-12 também depende de T3-11 e T3-13; T3-16 depende de
-T3-15 e T3-12. Preserve RabbitMQ como laboratório próprio: T3-19 reutiliza o
-contrato/evento e, se apropriado, a arquitetura de portas/adapters e o consumer,
-mas compara as semânticas distintas dos brokers. Kafka fica fora do escopo de
-implementação desta T3; para esta comparação contextual, Service Bus cobre
-ponto a ponto e Kafka representa pub/sub/eventos, sem generalizar a diretriz.
-
-Execute T3-19 somente em emulador/local validado ou namespace não produtivo,
-com credenciais externas; nunca use recursos de produção nem versiona segredos.
-Se a compatibilidade do emulador não estiver validada no repositório, registre
-a escolha entre validar um emulador ou usar namespace não produtivo como
-premissa/decisão de implementação da issue.
+Issues T3-11 a T3-18: timeouts, Resilience4j (T3-12, #19), idempotência,
+Outbox (T3-14, #16), RabbitMQ (T3-15, #17), consumer idempotente, correlation
+id e retrospectiva (T3-18).
 
 **Critério de pronto**: Outbox publica no RabbitMQ sem perda nem duplicidade
-visível; T3-19 comprova, por teste observável e isolado, envio/correlação,
-`complete`/`abandon`/`dead-letter`, max delivery/DLQ, reentrega/idempotência e
-a distinção entre retry do SDK e retry de processamento; falhas simuladas
-tratadas; T3-18 escrita por último.
+visível; falhas simuladas tratadas; T3-18 escrita.
 
 ## Critério para avançar de fase
 
