@@ -1,8 +1,10 @@
 # Issues — Trilha 3: Microsserviço e concorrência
 
 Fase A: T3-01..T3-10 (podem rodar em paralelo à trilha 1). Fase B:
-T3-11..T3-18 (após T1-12 no mínimo). Ordem recomendada das issues abertas:
-**#16 (T3-14) -> #17 (T3-15) -> #19 (T3-12)**.
+T3-11..T3-19 (após T1-12 no mínimo). Ordem recomendada das issues abertas:
+**#16 (T3-14) -> #17 (T3-15) -> #19 (T3-12)**. T3-19 acrescenta Azure
+Service Bus Queue como laboratório separado, depois do laboratório RabbitMQ;
+T3-18 continua sendo a retrospectiva final.
 
 Modelo de relatório de experimento (usar em `docs/labs/T3-xx.md`):
 
@@ -15,7 +17,9 @@ Conclusão: o que aprendi; o que me surpreendeu
 
 Verificação padrão no app: `./mvnw verify`. Nos labs:
 `cd labs/concurrency-lab && ../../mvnw -q exec:java` (ou `java Classe.java`
-com source launcher do Java 21).
+com source launcher do Java 25). Java 21 é o marco de introdução de virtual
+threads e das APIs estudadas que foram introduzidas nesse release; os
+experimentos rodam na baseline Java 25 / Spring Boot 3.5.6 do projeto.
 
 ---
 
@@ -24,9 +28,10 @@ com source launcher do Java 21).
 **Necessidade/contexto:** experimentos precisam de um lugar que não polua o
 app nem o `pom.xml`.
 
-**Objetivo:** pasta `labs/concurrency-lab/` com Java 21 e o modelo acima.
+**Objetivo:** pasta `labs/concurrency-lab/` executada na baseline Java 25 e
+com o modelo acima.
 
-**O que você vai aprender:** Java 21 source launcher (`java Main.java`),
+**O que você vai aprender:** source launcher do Java 25 (`java Main.java`),
 estrutura mínima, como medir (`System.nanoTime`, repetição, warm-up).
 
 **Tarefas:**
@@ -252,9 +257,10 @@ nº de threads) e conclusão de quando usar.
 
 ---
 
-## [TRILHA-3] T3-08 — Virtual threads no Spring Boot 3.3
+## [TRILHA-3] T3-08 — Virtual threads no Spring Boot 3.5.6
 
-**Necessidade/contexto:** `spring.threads.virtual.enabled=true` troca o
+**Necessidade/contexto:** na baseline Spring Boot 3.5.6,
+`spring.threads.virtual.enabled=true` troca o
 executor do Tomcat (e de `@Async`/scheduling) por virtual threads.
 
 **Objetivo:** medir a API real com e sem a flag.
@@ -636,9 +642,80 @@ uma criação de marca (evidência no PR).
 
 ---
 
+## [TRILHA-3] T3-19 — Azure Service Bus Queue: fluxo ponto a ponto
+
+**Necessidade/contexto:** depois do laboratório RabbitMQ, exercitar Azure
+Service Bus Queue sem substituir a issue #17 nem pressupor que os brokers têm
+semântica ou topologia equivalentes. Nesta trilha, a comparação é contextual:
+Service Bus para o fluxo ponto a ponto da fila e Kafka para pub/sub/eventos;
+Kafka continua fora do escopo de implementação desta T3.
+
+**Objetivo:** publicar e consumir o contrato/evento já definido em T3-16 por
+uma Queue do Service Bus, observar o ciclo de vida da mensagem e comparar os
+trade-offs com o laboratório RabbitMQ.
+
+**O que você vai aprender:** envio e correlação de mensagens, lock de
+recebimento, settlement explícito (`complete`, `abandon`, `dead-letter`),
+max delivery count e DLQ, reentrega/idempotência, além da diferença entre
+retry do SDK de transporte e retentativa do processamento da mensagem.
+
+**Tarefas:**
+- [ ] Inspecionar o contrato/evento e o laboratório RabbitMQ de T3-15/T3-16;
+      reutilizar o contrato e, se apropriado, a arquitetura de portas/adapters
+      e o consumer existentes, sem criar uma falsa equivalência entre brokers.
+- [ ] Definir um adapter para Azure Service Bus Queue que envie o evento e
+      preserve/registre identificador e correlation id. Comparar explicitamente
+      os fluxos de publicação/consumo com RabbitMQ.
+- [ ] Receber a mensagem com lock e implementar settlement explícito:
+      `complete` em sucesso; `abandon` e `dead-letter` nos casos definidos.
+      Tornar observável a expiração/perda do lock e a reentrega quando aplicável.
+- [ ] Configurar/observar max delivery count e DLQ; provocar uma falha
+      controlada e comprovar o encaminhamento para a DLQ e sua inspeção.
+- [ ] Reentregar o mesmo `eventId` e comprovar que o consumer mantém um único
+      efeito lógico (idempotência).
+- [ ] Instrumentar separadamente uma falha/repetição de transporte coberta
+      pelo retry do SDK e uma falha de processamento/reentrega da mensagem;
+      registrar contadores/logs e explicar por que são mecanismos distintos.
+- [ ] Criar teste observável que valide envio, recebimento, correlação,
+      settlement e resultado da DLQ/reentrega. Registrar resultados e
+      diferenças de comportamento em `docs/labs/T3-19.md`.
+- [ ] Antes de implementar, validar se a opção local/emulador escolhida cobre
+      os recursos exercitados. Se isso não puder ser confirmado no repositório,
+      registrar como premissa/decisão da issue a escolha entre validar um
+      emulador local compatível ou usar namespace não produtivo.
+- [ ] Executar exclusivamente em emulador/local validado ou namespace não
+      produtivo, com credenciais fornecidas externamente; não incluir segredos
+      nos arquivos, logs ou exemplos e nunca apontar para recursos de produção.
+
+**Dicas/perguntas:**
+- O que o lock protege e qual comportamento observável ocorre se o consumer
+  falha antes de completar a mensagem?
+- O retry do SDK repete uma operação de transporte; o que precisa acontecer
+  para que o processamento da mensagem seja tentado novamente?
+- Que garantias e configurações diferem entre a fila do Service Bus e o
+  exchange/queue/DLQ do RabbitMQ neste laboratório?
+
+**Arquivos prováveis:** adapter de mensageria Service Bus, configuração externa
+de conexão sem segredos versionados, testes de integração isolados e
+`docs/labs/T3-19.md`.
+
+**Critério de pronto:** teste no ambiente isolado comprova envio/recebimento e
+correlation id, `complete` no sucesso, `abandon`/reentrega e `dead-letter`/DLQ
+sob falha controlada, max delivery count e um único efeito lógico após
+reentrega; o relatório diferencia retry de transporte do retry de
+processamento. A decisão de emulador ou namespace não produtivo fica registrada
+sem alegar configuração pré-existente.
+
+**Dependências:** T3-15, T3-16 e T3-17; T3-12 fornece contexto recomendado
+para comparar retry/resiliência.
+**Labels:** `trilha-3`, `mensageria`, `testes`, `estudo`.
+
+---
+
 ## [TRILHA-3] T3-18 — Retrospectiva e plano de próximos passos
 
-**Necessidade/contexto:** consolidar o aprendizado e decidir o que é retomado
+**Necessidade/contexto:** consolidar o aprendizado de todos os laboratórios,
+incluindo a comparação RabbitMQ/Service Bus, e decidir o que é retomado
 (ex.: Elasticsearch).
 
 **Objetivo:** documento final e atualização das issues abertas.
@@ -647,9 +724,9 @@ uma criação de marca (evidência no PR).
 
 **Tarefas:**
 - [ ] `docs/labs/retrospectiva.md`: 10 lições, 5 erros que cometeu, o que
-      mediu que mais surpreendeu.
+      mediu que mais surpreendeu, incluindo o laboratório T3-19.
 - [ ] Tabela "problema -> técnica -> issue/PR" (race -> unique index; retry
-      -> idempotência; dual-write -> outbox; etc.).
+      -> idempotência; dual-write -> outbox; fila -> settlement/DLQ; etc.).
 - [ ] Atualizar #16, #17, #19 (fechar como concluídas pelas T3) e decidir
       se #10-#15, #18, #20 voltam ao backlog.
 - [ ] Propor 3 experimentos futuros (ex.: saga, CQRS, k6 contínuo).
@@ -657,11 +734,12 @@ uma criação de marca (evidência no PR).
 **Dicas/perguntas:**
 - Que decisão você tomaria diferente com os números que tem agora?
 - Elasticsearch seria "só mais um adapter"? Prove com a arquitetura.
+- Em que aspectos RabbitMQ e Service Bus foram diferentes neste laboratório?
 
 **Arquivos prováveis:** `docs/labs/retrospectiva.md`, `specs/README.md`.
 
 **Critério de pronto:** documento no PR e issues abertas atualizadas
-(revisão do mentor).
+(revisão do mentor), após T3-19.
 
-**Dependências:** T3-17.
+**Dependências:** T3-19.
 **Labels:** `trilha-3`, `docs`, `estudo`.
