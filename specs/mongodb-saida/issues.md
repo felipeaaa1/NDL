@@ -174,37 +174,54 @@ pelo mentor.
 ## [TRILHA-2] T2-04 — Chave de troca: `app.persistence.provider`
 
 **Necessidade/contexto:** precisa existir um único lugar para escolher o
-adapter, sem `if` espalhado.
+adapter de cada feature, sem `if` espalhado. A seleção será feita por métodos
+`@Bean` condicionais em `config`, não por anotações condicionais nos adapters;
+Brand é a primeira feature. User, Customer e Auth permanecem com JPA mesmo
+quando `provider=mongo`.
 
 **Objetivo:** adapter JPA ativo por padrão (`provider=jpa`); Mongo quando
-`provider=mongo`.
+`provider=mongo`, inicialmente para Brand. A implementação real do adapter
+Mongo de Brand será feita em T2-06.
 
 **O que você vai aprender:** `@ConditionalOnProperty`, `matchIfMissing`,
-escopos de `@EnableJpaRepositories`/`@EnableMongoRepositories`,
-composition root.
+`@Bean` condicional por feature, composition root. Os escopos de
+`@EnableJpaRepositories`/`@EnableMongoRepositories` são uma preocupação
+distinta da seleção dos adapters.
 
 **Tarefas:**
 - [ ] Propriedade `app.persistence.provider` em `application.yml`
       (default `jpa`).
-- [ ] Anotar o adapter JPA com condição `jpa` (`matchIfMissing = true`).
+- [ ] Criar configuração em `config` para a seleção do adapter de Brand por
+      método `@Bean` condicional: JPA por padrão (`matchIfMissing = true`).
+      Para `provider=mongo`, usar bean/fake Mongo somente em configuração de
+      teste; o bean Mongo real será registrado em T2-06. Não exigir branch
+      Mongo na configuração de produção nesta tarefa nem anotar os adapters
+      com a condição.
 - [ ] Definir escopos de repositórios JPA e Mongo por pacote.
-- [ ] Teste: contexto sobe com cada valor e injeta a porta correta
-      (`assertThat(port).isInstanceOf(...)`).
+- [ ] Evitar que o scanner manual de `NdlCommerceApplication` registre
+      Brand duplicado, preservando o registro dos demais adapters.
+- [ ] Testar a seleção da porta de Brand para os dois valores. Antes da
+      implementação Mongo de T2-06, usar bean/fake apenas em configuração de
+      teste para verificar a seleção; não exigir contexto real Mongo nesta
+      tarefa.
 - [ ] Testar valor inválido (falhar rápido).
 
 **Dicas/perguntas:**
-- O scanner manual de `NdlCommerceApplication` respeita
-  `@ConditionalOnProperty`? Como provar?
+- Como o scanner manual de `NdlCommerceApplication` pode registrar Brand em
+  duplicidade com o bean condicional? Como preservar os demais adapters?
 - Profile (`@Profile("mongo")`) ou propriedade? Quando cada um é melhor?
-- Quando `provider=mongo`, o DataSource/Flyway do Postgres ainda sobe? Qual o
-  impacto? (User ainda usa JPA.)
+- A seleção do adapter é distinta dos escopos dos scanners Spring Data JPA e
+  Mongo. Quando `provider=mongo`, o DataSource/Flyway do Postgres ainda sobe?
+  Qual o impacto? (User, Customer e Auth ainda usam JPA.)
 
 **Arquivos prováveis:** `application.yml`, `config/*`,
-`adapters/out/persistence/jpa/brand/BrandPersistenceAdapter`,
-`NdlCommerceApplication`.
+`NdlCommerceApplication` e o ponto de registro manual de adapters.
 
-**Critério de pronto:** teste de contexto verde para ambos os valores;
-`./mvnw verify` verde.
+**Critério de pronto:** testes provam a seleção do bean JPA por padrão e o
+bean/fake para `provider=mongo` apenas em configuração de teste, além da falha
+rápida para valor inválido; verificação do registro confirma que Brand não é
+duplicado e os demais adapters são preservados. Não exige bean Mongo de
+produção nem contexto real Mongo funcional nesta tarefa; `./mvnw verify` verde.
 
 **Dependências:** T1-12; T2-02.
 **Labels:** `trilha-2`, `mongodb`, `arquitetura`.
@@ -252,7 +269,8 @@ composition root.
 **Necessidade/contexto:** mesma porta (`existsByName`, `save`, `list`,
 `getById`, `existsByNameAndNotId`, `update`, `delete`) que o adapter JPA.
 
-**Objetivo:** adapter Mongo completo, selecionado por `provider=mongo`.
+**Objetivo:** adapter Mongo completo de Brand, selecionado pelo bean
+condicional configurado em T2-04 quando `provider=mongo`.
 
 **O que você vai aprender:** `MongoTemplate`/`Query`/`Criteria` x derived
 queries, paginação, soft delete (`active`), regex x igualdade.
@@ -261,7 +279,8 @@ queries, paginação, soft delete (`active`), regex x igualdade.
 - [ ] Implementar todos os métodos da porta.
 - [ ] Reproduzir a semântica do JPA: `existsByNameAndActiveTrue`, soft delete,
       `PaginatedResult`.
-- [ ] Anotar com a condição de T2-04.
+- [ ] Registrar o adapter por método `@Bean` condicional em `config`, conforme
+      T2-04; não adicionar condição diretamente ao adapter.
 - [ ] Teste manual: subir app com `provider=mongo` + `MONGO_URI` (Atlas) e executar
       `POST/GET/PUT/DELETE /brands` (Swagger).
 
@@ -271,10 +290,13 @@ queries, paginação, soft delete (`active`), regex x igualdade.
 - Em `update`, quem lança "não encontrado"? Igual no JPA?
 - Page do Mongo começa em 0 como o JPA? Ordenação padrão?
 
-**Arquivos prováveis:** `adapters/out/persistence/mongo/brand/BrandMongoAdapter`.
+**Arquivos prováveis:** `adapters/out/persistence/mongo/brand/BrandMongoAdapter`,
+configuração condicional de Brand em `config`.
 
-**Critério de pronto:** CRUD de Brand funcional com `provider=mongo`;
-`./mvnw verify` verde.
+**Critério de pronto:** contexto real com Mongo seleciona `BrandMongoAdapter`
+para `provider=mongo`, sem registro duplicado, e o CRUD de Brand funciona via
+API; `./mvnw verify` verde. Este é o marco da verificação real com Mongo
+(`MONGO_URI`/Atlas para o teste manual).
 
 **Dependências:** T2-04, T2-05.
 **Labels:** `trilha-2`, `mongodb`.

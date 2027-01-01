@@ -21,6 +21,26 @@ class PersistencePropertiesTest {
   }
 
   @Test
+  void shouldBindJPAInLowerCase() {
+    runner
+        .withPropertyValues("app.persistence.provider=jpa")
+        .run(
+            context ->
+                assertThat(context.getBean(PersistenceProperties.class).provider())
+                    .isEqualTo(Provider.JPA));
+  }
+
+  @Test
+  void shouldBindJPAInUpperCase() {
+    runner
+        .withPropertyValues("app.persistence.provider=JPA")
+        .run(
+            context ->
+                assertThat(context.getBean(PersistenceProperties.class).provider())
+                    .isEqualTo(Provider.JPA));
+  }
+
+  @Test
   void shouldBindMongoInLowerCase() {
     runner
         .withPropertyValues("app.persistence.provider=mongo")
